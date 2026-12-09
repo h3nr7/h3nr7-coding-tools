@@ -3,7 +3,7 @@
 Date: 2026-12-09
 Status: approved
 Size: feature
-Linear: to be created
+Linear: H3N-332 (sub-issues H3N-333 to H3N-338)
 Project: h3nr7 coding tools
 Builds on: none. It changes `skills/linear-executing-plans` and `skills/linear-quick-fix`.
 
