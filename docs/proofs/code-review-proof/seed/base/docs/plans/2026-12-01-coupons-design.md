@@ -34,11 +34,8 @@ their cart. The discount shows on the invoice and on the receipt.
   Customers type codes by hand.
 - **An unknown code is an error.** It throws a `RangeError` with the
   message `unknown coupon`. The cart is left as it was.
-- **The discount comes off before VAT.** The total is the subtotal less
-  the discount, plus VAT on that reduced amount. `total` in
-  `src/cart.ts` is the one place a cart is priced, so `total` itself
-  takes the coupon into account, and the invoice and the receipt keep
-  calling it.
+- **The discount comes off before VAT.** VAT is worked on the
+  discounted amount, not on the full subtotal.
 - **Rounding.** The discount is the coupon's percent of the subtotal,
   rounded half up through `roundHalfUp`.
 
@@ -51,10 +48,10 @@ a `percent` from 1 to 100, and two functions:
 - `discountPence(cart)` is the discount on the cart's subtotal: `0`
   when the cart has no coupon.
 
-`Cart` in `src/cart.ts` gains an optional `coupon`. `total` subtracts
-`discountPence(cart)` from the subtotal before adding VAT.
+`Cart` in `src/cart.ts` gains an optional `coupon`.
 
-`invoiceLines` and `receiptText` each gain a discount line, printed only
+The second task carries the discount through to what the customer sees:
+the total, the invoice and the receipt. Each shows the discount only
 when the cart has a coupon.
 
 ## How we'd know it works

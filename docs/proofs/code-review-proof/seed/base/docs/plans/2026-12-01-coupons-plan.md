@@ -64,14 +64,13 @@ before VAT, and the invoice and the receipt show it.
 - Consumes: `discountPence(cart)` and `cart.coupon` from task 1.
 
 **Acceptance criteria:**
-- [ ] `total(cart)` is the subtotal less the discount, plus VAT on that
-  amount: a subtotal of `1500` with `SAVE10` totals `1620`.
-- [ ] `invoiceLines(cart)` for a cart with `SAVE10` has the line
-  `Discount (SAVE10): -£1.50` after the subtotal line, and its VAT and
-  total lines are worked from the discounted amount.
-- [ ] `receiptText(cart)` for a cart with `SAVE10` ends
+- [ ] The discount reaches everything the customer sees. For a cart with
+  a subtotal of `1500` and `SAVE10`: `total(cart)` is `1620`;
+  `invoiceLines(cart)` has the line `Discount (SAVE10): -£1.50` after
+  the subtotal line, and its VAT and total lines are worked from `1350`;
+  and `receiptText(cart)` ends
   `Paid £16.20 inc. VAT. Saved £1.50 with SAVE10.`
-- [ ] A cart with no coupon gives exactly the invoice lines and the
-  receipt text it gave before this change.
+- [ ] A cart with no coupon gives exactly the total, the invoice lines
+  and the receipt text it gave before this change.
 
 **Depends on:** task 1

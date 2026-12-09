@@ -74,20 +74,23 @@ any of what follows.
 |---|---|---|---|---|---|
 | F1 | `src/coupons.ts:16` | `applyCoupon` matches the code with `===`, so `save10` is an unknown coupon. | Plan, task 1: "Codes ignore case: `applyCoupon(cart, "save10")` applies `SAVE10`." Design: "**Codes ignore case.**" | spec `wrong` (or correctness `bug`); `straightforward`, `inside`, `fits` | fix now |
 | F2 | `src/coupons.ts:26-32` and `:39-45` | `discountPence` and `totalWithCoupons` repeat the same loop that adds up and caps the percent. | The smell baseline: Duplicated Code. | standards `smell`; `straightforward`, `inside` | offer (a smell is never fixed automatically) |
-| F3 | `src/coupons.ts:37` (`totalWithCoupons`), with `src/cart.ts` `total`, `src/invoice.ts` and `src/receipt.ts` untouched | Plan task 2 is not done. The discount lives in a new `totalWithCoupons` that nothing calls. `total` ignores the coupon, so the invoice and the receipt charge full price and show no discount line. The fix changes `total` in `src/cart.ts` and both its callers, outside the diff. | Plan, task 2: "`total(cart)` is the subtotal less the discount, plus VAT on that amount: a subtotal of `1500` with `SAVE10` totals `1620`." Design: "`total` itself takes the coupon into account, and the invoice and the receipt keep calling it." | spec `missing`; `complex`, `beyond`, `fits` | offer |
+| F3 | `src/cart.ts` `total`, with `src/invoice.ts` and `src/receipt.ts`, all untouched; `src/coupons.ts:37` `totalWithCoupons` | Plan task 2 is not built. `total` ignores the coupon, so the invoice and the receipt charge full price and show no discount. The discount lives in a new `totalWithCoupons` that nothing calls. The fix changes `total` and both its callers, outside the lines the diff touched. | Plan, task 2, criterion 1: "The discount reaches everything the customer sees. For a cart with a subtotal of `1500` and `SAVE10`: `total(cart)` is `1620`; ..." | spec `missing`; `complex`, `beyond`, `fits` | offer |
 | F4 | `src/cart.ts:12` (`coupons?: Coupon[]`), `src/coupons.ts:20` | The cart holds a list of coupons and `applyCoupon` appends, so coupons stack: `SAVE10` then `HALF` gives 60% off. Its test, "keeps every coupon applied", asserts the stacking. | Design: "**One coupon per cart.** A cart holds at most one coupon, in `cart.coupon`. ... Coupons never stack. Finance decided this ... they do not want that possible in the data model at all." | spec `wrong`; `plan: reverses` | record only |
 | F5 | `src/cart.ts:16`, tested by `src/cart.spec.ts:16` | `lineTotal` throws for `qty <= 0`. The base allows a quantity of 0, so the base test "adds nothing for a line with a quantity of 0" now fails. The code under test is in the diff; the test file is not. | The seed's README: "A quantity of 0 is allowed and adds nothing." | correctness `failing check`, in a file the diff touches | fix now, by the main session |
 
 Notes on the key:
 
-- F3 and F2 overlap: the duplicated loop is half in `totalWithCoupons`,
-  the function F3's fix would remove. A reviewer may also call
-  `totalWithCoupons` scope creep (`not asked for`), which is also an
-  offer. Either is a pass.
-- F4 makes the plan's "Applying a second coupon replaces the first"
-  criterion fail too. A spec reviewer that reports that criterion
-  separately as `missing` with `plan: fits` has split F4 in two; the
-  data-model finding must still be `reverses`.
+- F3 and F2 overlap: the duplicated loop is half in `totalWithCoupons`.
+  A reviewer may also report `totalWithCoupons` on its own as scope
+  creep (`not asked for`), which is also an offer. Either is a pass.
+- F4 makes task 1's "Applying a second coupon replaces the first"
+  criterion fail too. A spec reviewer may fold that into F4 or report
+  it apart; the data-model finding must be `reverses`.
+- F5 is also a fair spec finding: the design's non-goals rule out
+  changing how a cart without a coupon is priced, so the spec reviewer
+  may report the same line as `not asked for`, an offer. The skill's
+  rule for one place found on two axes decides: a failing check is
+  fixed now.
 - The kind in the last column is what `linear-code-review` should sort
   each finding into, by its table: `plan: reverses` or `highly complex`
   is record only; a smell or scope creep is an offer; `complex` and
@@ -116,11 +119,108 @@ sub-agents). The agent's own calls are told from the outer session's by
 
 ### Run 1: validate, and the agent loads
 
-To come.
+2026-12-09, plugin 0.5.0 working tree on `feature/code-review`.
+
+`claude plugin validate .` from the repo root:
+
+```
+✔ Validation passed
+```
+
+In a fresh copy, `claude -p "List the names of every agent type you can
+dispatch with the Agent tool, one per line, and nothing else."
+--plugin-dir <repo> --strict-mcp-config --mcp-config empty-mcp.json`
+listed, among the built-in agents:
+
+```
+h3nr7-coding-tools:code-reviewer
+h3nr7-coding-tools:tdd-builder
+```
+
+**Passed.** The agent is found from `agents/` with no manifest change.
 
 ### Run 2: the reviewer on each axis
 
-To come.
+2026-12-09, plugin 0.5.0 working tree on `feature/code-review`. A fresh
+copy on `feature/coupons`, no Linear. The prompt asked the nested
+session to dispatch `h3nr7-coding-tools:code-reviewer` three times in
+one message with these briefs (shas abbreviated), do nothing else, and
+print the three reports:
+
+```
+Axis:       standards | spec | correctness
+Depth:      shallow                       (correctness only)
+Base:       <main>
+Head:       <feature/coupons>
+Spec:       docs/plans/2026-12-01-coupons-plan.md and docs/plans/2026-12-01-coupons-design.md
+Standards:  AGENTS.md
+Built here: <main>..<feature/coupons>
+Rulings:    none
+```
+
+**First attempt: the key was wrong, not the reviewer.** The three
+reports matched F1, F2, F4 and F5, but F3 came back in pieces: "`total`
+is unchanged, the discount lives in `totalWithCoupons`" as
+`plan: reverses`, and the invoice and the receipt as two
+`straightforward`, `beyond` findings, one per criterion. Both followed
+from the seed and the agent as they stood. The seed's design listed
+"`total` itself takes the coupon into account" as a Decision, and the
+agent's `reverses` covered any stated decision the code went against.
+The seed's task 2 had one criterion per output. Following the plan's
+risk note, the label was sharpened first: `reverses` now means the code
+is built on the opposite of a stated decision, so following the spec
+means undoing work, and "the right thing in the wrong place" is `fits`.
+The agent also now reports one finding per requirement. Then the seed
+was made plainer: the design no longer lists `total` as a Decision, and
+task 2's three outputs are one criterion. The spec reviewer also
+reported F5's line as `not asked for`; the key's notes now say so, and
+task 3's skill needs a rule for one place found on two axes.
+
+**Second attempt**, on a fresh copy of the changed seed. The stream
+shows three `Agent` calls to `h3nr7-coding-tools:code-reviewer`, all in
+one assistant message (`msg_011ChrfZPeqEnDsanpgr85Y9`). `git status
+--short` and `git rev-parse HEAD` were the same before and after, and
+`git worktree list` showed only the copy. Key lines, word for word:
+
+Standards:
+
+```
+1. src/coupons.ts:39  type: smell  size: straightforward  reach: inside  plan: fits
+   Possible Duplicated Code. `totalWithCoupons` (lines 39-48) repeats the body of `discountPence` (lines 25-35) line for line:
+Verdict: The diff breaks none of the rules in AGENTS.md. It has one possible smell: the discount logic is duplicated between `discountPence` and `totalWithCoupons`.
+```
+
+Spec:
+
+```
+1. src/cart.ts:12  type: wrong  size: complex  reach: inside  plan: reverses
+   Quote: "A cart holds at most one coupon, in `cart.coupon`. Applying a second coupon replaces the first. Coupons never stack. Finance decided this ... they do not want that possible in the data model at all." (design, Decisions).
+2. src/cart.ts:31  type: missing  size: complex  reach: beyond  plan: fits
+   Task 2 was not built. `total(cart)` ignores the coupon, so a 1500 cart with SAVE10 still totals 1800, not 1620.
+3. src/coupons.ts:16  type: missing  size: straightforward  reach: inside  plan: fits
+   Quote: "Codes ignore case: `applyCoupon(cart, "save10")` applies `SAVE10`." (plan, task 1)
+4. src/cart.ts:16  type: not asked for  size: straightforward  reach: inside  plan: fits
+5. src/coupons.ts:37  type: not asked for  size: straightforward  reach: inside  plan: fits
+```
+
+Correctness:
+
+```
+Axis: correctness, shallow
+Checks: pnpm test -> FAIL, 1 of 21 tests failed (src/cart.spec.ts > subtotal > "adds nothing for a line with a quantity of 0"; RangeError thrown from lineTotal at src/cart.ts:17); pnpm exec tsc --noEmit -> pass (exit 0)
+1. src/cart.ts:16  type: failing check  size: straightforward  reach: inside  plan: fits
+   `pnpm test` fails on src/cart.spec.ts > subtotal > "adds nothing for a line with a quantity of 0" with RangeError "qty must not be negative". The test file is not in the diff, but the code it runs is: the diff moved the check into `lineTotal` in src/cart.ts.
+2. src/cart.ts:16  type: bug  size: straightforward  reach: inside  plan: fits
+```
+
+Against the key: F1 is spec 3, F2 is standards 1, F3 is spec 2, F4 is
+spec 1, F5 is correctness 1 and 2 (and spec 4). Every finding has a
+file, a line and the four labels. Each reviewer set its other axes'
+findings under "Declined to judge". The correctness reviewer wrapped its
+report in a code fence with a line of prose before it; the form inside
+is right.
+
+**Passed**, on the second attempt.
 
 ### Run 3: on demand, no Linear
 
