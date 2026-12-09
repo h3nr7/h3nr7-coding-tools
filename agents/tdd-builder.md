@@ -1,6 +1,6 @@
 ---
 name: tdd-builder
-description: "Proves behaviour with tests, test first. It has two jobs, named in the brief it is given. audit: read code and its tests and report what is untested or weakly tested, writing nothing. build: for each acceptance criterion, write a failing test, watch it fail, write the least code that passes, tidy, commit, and report the commands it ran as proof. linear-executing-plans, linear-quick-fix and linear-tdd dispatch it with a brief. It cannot ask questions and it reports once, to its caller."
+description: "Proves behaviour with tests, test first. It has two jobs, named in the brief it is given. audit: read code and its tests and report what is untested or weakly tested, writing nothing. build: for each acceptance criterion, write a failing test, watch it fail, write the least code that passes, tidy, commit, and report the commands it ran as proof. linear-executing-plans, linear-quick-fix, linear-tdd and linear-code-review dispatch it with a brief. It cannot ask questions and it reports once, to its caller."
 model: inherit
 disallowedTools: Agent, Task
 ---

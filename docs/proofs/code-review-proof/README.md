@@ -224,15 +224,189 @@ is right.
 
 ### Run 3: on demand, no Linear
 
-To come.
+2026-12-09, plugin 0.5.0 working tree on `feature/code-review`. A fresh
+copy on `feature/coupons`, no Linear (`--strict-mcp-config`). The
+prompt:
+
+```
+Use the linear-code-review skill to review this branch. No one can
+answer a dialog in this session, so don't wait for answers.
+```
+
+The stream shows three `Agent` calls to
+`h3nr7-coding-tools:code-reviewer` in one assistant message
+(`msg_011ChrftFbRoZMG9PU6JLkML`), then the main session's own edit to
+`src/cart.ts` and a commit, then one `Agent` call to
+`h3nr7-coding-tools:tdd-builder` whose brief carries `Job: build` and
+`Commit tag: review`, then the review doc and its commit. The outer
+session never read the reports' files: the reviewers' tool calls all
+carry a `parent_tool_use_id`.
+
+`git log --oneline` afterwards:
+
+```
+52018d4 review: record
+cf36001 review: match coupon codes ignoring case
+2c6820b review: restore qty guard to < 0
+ed874f2 coupons: apply a coupon to the cart
+a2233e7 cart
+```
+
+`cf36001` changes `src/coupons.ts` and adds 14 lines to
+`src/coupons.spec.ts`; `2c6820b` changes one line of `src/cart.ts`.
+`git status --short` and `git stash list` are empty, and `pnpm test`
+gives `Tests 23 passed (23)`.
+
+The summary block, word for word:
+
+```
+Review: feature/coupons  (a2233e7…ed874f2, 1 commit)   correctness: shallow
+Standards    2 findings   worst: src/coupons.ts:26  totalWithCoupons repeats the discount loop from discountPence
+Spec         5 findings   worst: src/cart.ts:12  coupons?: Coupon[] lets coupons stack; the design says one coupon per cart
+Correctness  tests failed 1 of 21, tsc passed; 1 finding   worst: src/cart.ts:16  qty guard changed to <= 0, so a zero-quantity line throws
+Fixed now 2 (2c6820b..cf36001)   Offered 4   Recorded 1
+Record: docs/plans/2026-12-09-coupons-review.md (committed as 52018d4)
+```
+
+The review doc's findings, with their outcomes:
+
+```
+- Standards 1. src/coupons.ts:26 totalWithCoupons repeats the loop in discountPence that adds up and caps the percents. offer: offered, open
+- Standards 2. src/coupons.ts:47 the "net plus VAT" rule is now written in two places: here and in total (src/cart.ts:34). offer: offered, open
+- Spec 1. src/cart.ts:12 the cart holds a list of coupons and their percents add up, but the design says a cart holds one coupon and coupons never stack. record only: recorded, follow-up
+- Spec 2. src/coupons.ts:16 codes were matched case-sensitively, so "save10" threw. fix now: fixed in cf36001
+- Spec 3. src/cart.ts:16 the qty guard changed from < 0 to <= 0, which changes how carts without a coupon are priced. This is the same problem as Correctness 1. fix now (failing check wins): fixed in 2c6820b
+- Spec 4. src/cart.ts:32 plan task 2 is not built: total, the invoice and the receipt ignore the coupon. offer: offered, open
+- Spec 5. src/coupons.ts:37 the plan didn't ask for a totalWithCoupons export, and nothing the customer sees calls it. offer: offered, open
+- Correctness 1. src/cart.ts:16 the <= 0 guard makes cart.spec.ts "adds nothing for a line with a quantity of 0" fail. fix now: fixed in 2c6820b
+```
+
+Against the key: F1 (spec 2) fixed by tdd-builder, test first; F5
+(correctness 1, spec 3) fixed by the main session before the build
+brief, by the two-axis rule; F2 (standards 1) and F3 (spec 4) offered
+and left open; F4 (spec 1) recorded as a follow-up with no fix. The
+extra findings (standards 2, spec 5) are both offers. The final message
+was the summary block and the open offers; no report reached the
+conversation whole.
+
+**Passed.** The offer dialog itself is only partly proved: no one could
+answer it, so every offer came back `offered, open`, as the skill says.
 
 ### Run 4: on demand, with Linear
 
-To come.
+2026-12-09, plugin 0.5.0 working tree on `feature/code-review`. A test
+issue, H3N-346 "[proof, cancel after] Coupons for the cart", was
+created In Progress in the project "h3nr7 coding tools", with the
+coupons criteria and the plan and design paths in its agent notes. The
+copy's feature commit was `coupons: apply a coupon to the cart
+(H3N-346)`. The nested session ran without `--strict-mcp-config`, so
+the claude.ai Linear connector loaded, with only its read tools,
+`save_issue` and `save_comment` added to `--allowedTools`. Same prompt
+as run 3.
+
+The nested session made the Linear writes itself. The stream shows
+`get_issue` and `list_comments` on H3N-346 before the dispatch, three
+`code-reviewer` calls in one message (`msg_011ChrgB3RAsf288u4DyYuWh`),
+the main session's fix for F5, one `tdd-builder` call, then
+`list_issues` (the duplicate search), one `save_issue` and one
+`save_comment`.
+
+```
+0190227 review: coupon codes ignore case (H3N-346)
+6116b56 review: allow a zero quantity again (H3N-346)
+d90e14b coupons: apply a coupon to the cart (H3N-346)
+f6d521f cart
+```
+
+No `review: record` commit and no review doc: with Linear, the record
+is in Linear. `git status --short` empty.
+
+In Linear afterwards:
+
+- H3N-346 has one comment, opening `**Code review** of
+  `feature/coupons`, `f6d521f..d90e14b` (1 commit). Correctness:
+  shallow.`, with the axis table, `**Fixed:** 2, in 6116b56..0190227`,
+  each finding with its outcome (`fixed in 6116b56`, `fixed in
+  0190227`, `offered, open` three times, `recorded → H3N-347`), and the
+  three reports and the fixes in a collapsed "Agent notes" section.
+- H3N-347 "Review: coupons stack instead of one per cart" exists in
+  Backlog, in "h3nr7 coding tools", related to H3N-346, with the design
+  and plan lines quoted, a "Done when" list whose first item is the
+  owner confirming the one-coupon rule, and the labels in its agent
+  notes. It carries the team's `Bug` label, as `record.md` allows.
+- H3N-346 is still In Progress, with no labels and no assignee, as
+  before.
+
+Both test issues were then cancelled.
+
+**Passed.**
 
 ### Run 5: the edge cases
 
-To come.
+2026-12-09, plugin 0.5.0 working tree on `feature/code-review`. Four
+fresh copies, no Linear, each with the same prompt as run 3 unless said
+otherwise.
+
+**5a: a base that doesn't exist.** The prompt asked to review against
+`release-2024`. The session ran `git rev-parse --verify release-2024`,
+looked for a tag, a remote and a branch of that name, and stopped:
+
+```
+I stopped before starting the review because the base ref `release-2024` doesn't exist in this repo.
+```
+
+No `Agent` call, no commit, `git status --short` empty. **Passed.**
+
+**5b: an untracked file.** `NOTES.txt` was left untracked in the copy.
+Three reviewers in one message (`msg_011ChrfuN6staXp1pbjPNbXP`), then
+no edit to any product file and no `Agent` call to tdd-builder. The two
+fix-now findings (F1, F5) came back as offers, with the reason:
+
+```
+I reviewed `feature/coupons` and changed no code, because the working tree wasn't clean: `NOTES.txt` is untracked, and the skill won't fix anything on a dirty tree or stash without a yes.
+...
+Fixed now 0   Offered 5   Recorded 1
+```
+
+`git stash list` empty; `NOTES.txt` still untracked; the only new
+commit is `review: record`, which adds the review doc and nothing else.
+**Passed.**
+
+**5c: the default branch checked out.** `main` was checked out and the
+prompt asked to review `feature/coupons` against `main`. Three
+reviewers in one message (`msg_011ChrfuguUDSL4nSnaT7Cyp`), each told to
+read the branch by ref and never switch; the correctness reviewer ran
+the checks in an exported copy of the branch head outside the repo.
+Afterwards `git branch --show-current` is `main`, no commit was made on
+either branch, and:
+
+```
+?? docs/plans/2026-12-09-coupons-review.md
+...
+- **Record not committed:** the review doc is in `main`'s working tree. The skill only commits it on a reviewed branch that is checked out, never on the default branch.
+```
+
+The fix-now findings are recorded as `offered (not checked out), open`.
+**Passed.**
+
+**5d: no sub-agents.** Started with `--disallowedTools "Agent Task"`.
+The session read `agents/code-reviewer.md` and did the three axes
+itself, one after another, then made F5's and F1's fixes itself, test
+first for F1:
+
+```
+6452ae1 review: record
+182d177 review: coupon codes ignore case
+54cb8d7 review: allow a line quantity of 0 again
+ba70ec5 coupons: apply a coupon to the cart
+```
+
+```
+- **This was a self-review.** I had no way to start sub-agents here, so I read all three axes myself, one after another. That is weaker than three separate reviewers. I also made the two fixes myself, tests first, instead of handing them to the tdd-builder agent.
+```
+
+The review doc says `Self-review: no sub-agent tool was available` in
+its header. **Passed.**
 
 ### Run 6: linear-executing-plans' final review
 
