@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "h3nr7-coding-tools",
-      "description": "Design, plan and build software work with Linear: a design doc and plan in docs/plans/, a feature as an issue, each task a sub-issue with acceptance criteria, kept current as the work is built; or a quick fix as one issue carrying its plan, built straight through. Also reference components, such as the WebGPU canvas and the flock, that the h3nr7-components skill copies into a project.",
+      "description": "Design, plan and build software work with Linear: a design doc and plan in docs/plans/, a feature as an issue, each task a sub-issue with acceptance criteria, kept current as the work is built; or a quick fix as one issue carrying its plan, built straight through. A test-first sub-agent, tdd-builder, does the building, and the linear-tdd skill points it at existing code with missing or weak tests. Also reference components, such as the WebGPU canvas and the flock, that the h3nr7-components skill copies into a project.",
       "source": "./",
       "category": "development"
     }

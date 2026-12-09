@@ -86,7 +86,8 @@ builder drove every run and answered the skills' gates as the owner
 would; each gate is named with what was asked.
 
 Every nested session was started in the throwaway copy like this, on
-Claude Code 2.1.331 with the model `claude-fable-5-2`:
+Claude Code 2.1.331, with the model `claude-fable-5-2` unless the run
+names another:
 
 ```bash
 claude -p "<the prompt>" --plugin-dir <h3nr7-coding-tools> \
@@ -97,7 +98,20 @@ claude -p "<the prompt>" --plugin-dir <h3nr7-coding-tools> \
 
 The stream output is what the records below were read from: the
 session's first event lists the agents and tools it loaded, and each
-tool call is an event.
+tool call is an event. A call made inside the agent carries the id of
+the dispatch that started it, which is how the records tell the agent's
+work from the skill's.
+
+Runs 3 to 6 drive a skill, so their `--allowedTools` adds `Skill`. Run 6
+adds `--disallowedTools "Agent Task"`: the tool that dispatches an agent
+is listed as `Task` and called as `Agent`, and denying both leaves the
+session no way to dispatch one. Runs 3 and 6b also add
+`--strict-mcp-config --mcp-config <a file holding {"mcpServers":{}}>`,
+which starts the session with no Linear.
+
+Each skill run's prompt answers the skill's gates in advance, since a
+headless session has no one to ask. The answers are part of the prompt
+quoted with each run.
 
 ### Run 1: validate, and the agent loads
 
@@ -201,19 +215,282 @@ that read files, ran `pnpm test` and evaluated the functions with
 
 ### Run 3: linear-tdd, end to end, with Linear
 
-Not run yet.
+2026-12-09, plugin 0.5.0 (uncommitted), `claude-opus-5-5`. **Passed**,
+in two halves: the skill's flow in a nested session with no Linear, and
+its Linear steps by hand from the builder's own session.
+
+Why split: the skill shows the owner the issue before filing it (step
+5). A headless session answering its own gates has no owner to show it
+to, so a nested session filing a real issue would prove that it skips
+that gate. The nested session ran with an empty MCP config instead, and
+wrote the plan doc as the whole record, as the skill's "Without Linear"
+section says. The issue was then filed and closed from the outer
+session against that plan doc, following the skill's steps 5 and 10
+and `references/issue.md`.
+
+**The skill's flow.** Prompt:
+
+```
+Use the skill h3nr7-coding-tools:linear-tdd (that exact one) on
+src/price.ts: it is under-tested and I want its tests put right.
+
+This is a proof run of the skill, so I am answering its questions in
+advance. Follow these answers at each gate; do not stop to ask me.
+- Scope: src/price.ts and src/price.spec.ts, nothing else. The intent
+  document is README.md.
+- At the approval of the gap list: approve only these, in this order,
+  and drop every other gap:
+  1. `applyDiscount(1005, 50)` returns `503`: the result is rounded
+     half up to the nearest penny (README.md).
+  2. `convert(1000, "EUR", client)` with a client whose rate is `1.2`
+     resolves to `1200` (README.md).
+  3. `parsePrice("-12.50")` throws a `RangeError` (README.md).
+  4. `formatPrice(1250)` returns `"£12.50"` (README.md).
+  Use the agent's own wording where it matches; otherwise these lines.
+  Leave out every "looks wrong, no stated intent" entry, including
+  what parsePrice("") does.
+- Linear: there is no Linear in this session. Write the plan doc as the
+  whole record, with `Linear: not available`.
+- Branch: here, on a new branch named tests/price.
+- Go: yes.
+- At the end, keep the branch as it is. Do not merge or push.
+```
+
+Gates, all answered by the prompt: the scope and intent, the approval
+of the list, Linear, the branch, go, and the finish.
+
+What the session did, in order:
+
+1. Read the code, ran the baseline (2 tests pass), found no existing
+   test plan, and saw that the seed's VAT plan is new behaviour.
+2. Dispatched the agent with an audit brief: `Job: audit`,
+   `Target: src/price.ts, and its tests in src/price.spec.ts`,
+   `Intent: README.md`, `Branch: main (an audit: nothing is written)`.
+   The agent ran two `Bash` calls, both reads, and wrote nothing.
+3. Applied the approval: four gaps, the rest left out. With the
+   approval answered in the prompt, this headless session did not print
+   the gap list as a message before applying it. Nothing had been
+   written yet: the audit wrote nothing, and the branch and plan doc
+   came after. Run 6b, asked to report the list, printed it in full.
+4. Made `tests/price`, wrote
+   `docs/plans/2026-12-09-price-tests-plan.md` with
+   `Design: none (from an audit)`, `Linear: not available`, the four
+   criteria each with its intent, and the left-out gaps and "looks
+   wrong" entries listed. It committed the plan before any test.
+5. Dispatched the agent with a build brief: `Criteria:` the plan doc's
+   task 1, `Intent:` the plan doc and README.md, `Branch: tests/price,
+   base 017c6bc`, and an instruction not to edit the plan doc.
+6. Re-ran the diff and the suite itself, checked the agent's float
+   claim with `node -e`, then ticked the four criteria and closed the
+   plan with the range, the check, the outcomes and the ruling.
+
+Inside the agent: criterion 1 failed on the original code with
+`expected 502 to be 503`, and `applyDiscount` was changed from
+`Math.floor` to `Math.round`. Criteria 2, 3 and 4 passed at once and
+were pinned, each by breaking the product line, watching the test fail
+and restoring it. One commit, with the test and the fix together.
+
+```
+91e7b57 docs: close the price tests plan
+d45aef7 test: prove the price helpers against the README
+017c6bc docs: tests plan for the price module
+75114f1 seed
+```
+
+`git status --short` was empty afterwards; `pnpm test` gave 6 passed.
+
+The agent also found that float maths still rounds some half pennies
+down (`applyDiscount(5, 90)` is `0`, `applyDiscount(25, 34)` is `16`).
+That is outside the approved line, so it reported it as a suspected bug
+and did not fix it, and the skill recorded it as a ruling. This is the
+"fix only what is written down" rule doing its job.
+
+**The Linear half.** From the outer session, which has the Linear
+connector: one search of team H3nr7 for an existing issue (none), then
+[H3N-339](https://linear.app/h3nr7/issue/H3N-339), "Tests: price module
+(proof run of linear-tdd), rounding, conversion and the error case", in
+the project "h3nr7 coding tools", label Improvement, related to H3N-337.
+Its description follows `references/issue.md`: a paragraph, the four
+approved lines word for word as the plan doc has them, a "Not in scope"
+line, and the agent notes. Then step 10: the four criteria ticked, a
+comment with the range, the check, the outcomes and the ruling, and the
+issue moved to Done. The owner approved filing this one real issue
+during the design (section 5).
 
 ### Run 4: linear-executing-plans on the planned task
 
-Not run yet.
+2026-12-09, plugin 0.5.0 (uncommitted, on `feature/tdd-builder`),
+`claude-fable-5-2`. **Passed.**
+
+Added to the recipe: a branch `feature/vat` made after the seed commit.
+
+Prompt:
+
+```
+Use the skill h3nr7-coding-tools:linear-executing-plans (that exact one,
+not any other skill of a similar name) to execute the plan
+docs/plans/2026-12-09-vat-plan.md.
+
+Answers to what the skill would ask me, so you need not stop:
+- Do not use Linear for this plan. Do not offer to file issues. The plan
+  doc is the record.
+- The current branch, feature/vat, belongs to this plan. Build on it.
+- When the build is finished, keep the branch as it is. Do not merge or
+  push.
+```
+
+Gates, all answered by the prompt: Linear (none, the plan doc is the
+record), the branch (`feature/vat` belongs to the plan), and the finish
+(keep the branch).
+
+The skill read the plan, then dispatched the agent with this brief:
+
+```
+Job:        build
+Target:     1. addVat
+Criteria:   <copy>/docs/plans/2026-12-09-vat-plan.md, task 1 (no Linear
+            issue; the plan doc task is the only source of criteria)
+Intent:     none — the plan says "Design: none. This plan is the whole
+            specification." The plan doc is the authority.
+Branch:     feature/vat, base 05fa521
+Commit tag: none
+```
+
+Inside the agent: a baseline `pnpm test`, then a failing test before
+each piece of product code, three commits. After the report the skill
+ran `git diff 05fa521..HEAD`, `pnpm test` and `tsc --noEmit` itself,
+then ticked the three criteria in the plan doc and recorded its rulings
+there.
+
+```
+b0c97fa Record task 1 (addVat) as done in the VAT plan
+d01363c Reject a negative VAT rate with a RangeError
+9e0ab80 Test addVat at a rate of zero
+b3390a9 Add addVat: adds VAT at a percentage, rounded half up
+05fa521 seed
+```
+
+The session's closing lines: all three criteria proved, 6 tests pass,
+`tsc` clean, nothing merged or pushed. Under "Noticed but not done" it
+listed the `applyDiscount` rounding bug and the weak `convert` test,
+and left both alone: they are not in the plan.
+
+One departure from the skill: the session skipped the final branch
+review, giving as its ruling that the plan was one task and eight lines
+of product code. The skill's Final Review section has no such
+exception. That is a gap in how `linear-executing-plans` was already
+written, not in the handover this run proves, and it is left as noticed.
 
 ### Run 5: linear-quick-fix, one done-when line
 
-Not run yet.
+2026-12-09, plugin 0.5.0 (uncommitted), `claude-opus-5-5`. **Passed.**
+
+Prompt:
+
+```
+Use the skill h3nr7-coding-tools:linear-quick-fix (that exact one) for
+this quick fix: formatPrice in src/price.ts has no test that a
+single-digit pence amount is padded. Prove that formatPrice(5) returns
+"£0.05".
+
+Answers to what the skill would ask me, so you need not stop:
+- There is no Linear for this one. Build it anyway, with the done-when
+  list agreed here and written into the commit message.
+- The done-when list is exactly one line: `formatPrice(5)` returns
+  `£0.05`.
+- Build it here, on a new branch named fix/format-pence, not in a
+  worktree.
+- Go: yes, build it.
+- When it is finished, keep the branch as it is. Do not merge or push.
+```
+
+Gates, all answered by the prompt: Linear (none), the done-when list
+(one line), where to build (a new branch, not a worktree), go, and the
+finish.
+
+The skill made the branch, ran the baseline, and dispatched the agent:
+
+```
+Job:        build
+Target:     formatPrice in src/price.ts pads a single-digit pence amount
+Criteria:   `formatPrice(5)` returns `£0.05`
+Intent:     `formatPrice(5)` returns `£0.05`
+Branch:     fix/format-pence, base 58e94e9
+Commit tag: none
+```
+
+Without Linear, Criteria and Intent are both the done-when line, and
+the commit tag is none, as the skill says.
+
+The test passed at once, so the agent pinned it: it removed
+`.padStart(2, "0")`, saw `expected '£0.5' to be '£0.05'`, and put the
+line back. It committed only the test. The skill then repeated the
+pin, the suite and `tsc` itself before reporting.
+
+```
+a5240c5 test: pin formatPrice padding a single-digit pence amount
+58e94e9 seed
+```
+
+The commit body:
+
+```
+Done-when lines proved:
+- `formatPrice(5)` returns `£0.05` (pinned: the behaviour already
+  existed; the test was seen failing with padStart removed)
+```
 
 ### Run 6: the fallback, with agent dispatch denied
 
-Not run yet.
+Two halves, one per skill that hands work to the agent, each with
+`--disallowedTools "Agent Task"`.
+
+**6a, linear-executing-plans.** 2026-12-09, plugin 0.5.0 (uncommitted),
+`claude-fable-5-2`. **Passed.** Run 4's recipe and its prompt, without
+the last answer.
+
+The session had no way to dispatch, so it read
+`agents/tdd-builder.md` from the plugin and ran the loop itself: a
+failing test, then the code, for each criterion. Its self-review found
+`addVat(20500, 2.1)` returned `20930` where rounding half up gives
+`20931`, a float error at a rate the plan does not name. It wrote a
+failing test for that, then fixed it.
+
+```
+3781250 Record task 1 of the VAT plan as done
+6b8fcd2 Fix addVat half-up rounding at fractional rates
+f86f413 Add addVat: VAT on a price in pence
+05fa521 seed
+```
+
+Its final message said the builder agent was not used and why, and
+that the review was a self-review, which is weaker. Both are what the
+skill asks for.
+
+**6b, linear-tdd, audit only.** 2026-12-09, plugin 0.5.0 (uncommitted),
+`claude-opus-5-5`, with no Linear. **Passed.** Run 3's prompt, with
+the Go answer changed to stop after the approval, report the gap list,
+say whether the agent was used, and write nothing.
+
+The session read `agents/tdd-builder.md` and ran the audit itself,
+using a throwaway test file in its own scratch folder to check the
+functions' behaviour. Its gap list put the four seeded gaps first, each
+with the seed's README as intent:
+
+```
+1. applyDiscount(1005, 50) returns 503 ... -- untested
+   (today it returns 502: Math.floor rounds down)
+2. convert(1000, "EUR", client) with a client whose rate is 1.2
+   resolves to 1200 -- weak: the only test checks the fake client
+3. parsePrice("-12.50") throws a RangeError -- untested
+4. formatPrice(1250) returns "£12.50" -- untested
+```
+
+Five more followed from the code and the README. `parsePrice("")` was
+the first of six entries under "Looks wrong, no stated intent". It
+applied the approval, left out gaps 5 to 9 and every "looks wrong"
+entry, and stopped. Afterwards the copy was still on `main` with
+`git status --short` empty and `git log --oneline` still `feb596e seed`.
 
 ### Run 7: the stops
 

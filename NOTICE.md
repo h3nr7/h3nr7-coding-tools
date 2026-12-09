@@ -3,8 +3,9 @@
 ## Superpowers
 
 `skills/linear-brainstorming`, `skills/linear-writing-plans`,
-`skills/linear-executing-plans` and `skills/linear-quick-fix` (which
-restates parts of the other three) are adapted from the `brainstorming`,
+`skills/linear-executing-plans`, `skills/linear-quick-fix`,
+`skills/linear-tdd` and `agents/tdd-builder.md` (the last three restate
+parts of the first three) are adapted from the `brainstorming`,
 `writing-plans` and `executing-plans` skills in
 [obra/superpowers](https://github.com/obra/superpowers) (commit `22f0b46`),
 with parts of its `verification-before-completion`,
