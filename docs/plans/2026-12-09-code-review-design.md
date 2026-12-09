@@ -3,7 +3,7 @@
 Date: 2026-12-09
 Status: approved
 Size: feature
-Linear: to be created
+Linear: H3N-340 (sub-issues H3N-341 to H3N-345)
 Project: h3nr7 coding tools
 Builds on: [2026-12-09-tdd-builder-design.md](./2026-12-09-tdd-builder-design.md) (H3N-332). Stacked on branch `feature/tdd-builder`; this work's branch is `feature/code-review`. It changes `skills/linear-executing-plans` and one line of `agents/tdd-builder.md`.
 
