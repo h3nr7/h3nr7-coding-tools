@@ -251,30 +251,46 @@ When the last task is recorded, the whole branch gets one review from
 someone who hasn't seen it built. Skip this for a single sub-issue or a
 small change, unless the user asks.
 
-**With a subagent tool:** dispatch a fresh reviewer with
-`references/reviewer-prompt.md`, giving it the plan and design paths, the
-branch's base and head commits, and your rulings. Use the most capable
-model available: this is the one fresh pair of eyes the run gets. Don't
-replace it with your own read of the diff: same author, same blind spots.
+**Invoke `linear-code-review`** with:
 
-**Without one:** do that review yourself as a separate pass, and say in
-your final message that it was a self-review, which is weaker.
+- **Depth:** `full`: bugs, security, data loss, and whether each test
+  proves its criterion, on top of the Standards and Spec axes.
+- **Spec:** the plan and design paths, and the feature issue as the spec
+  issue.
+- **Built here:** the feature's commit range, from the base the first
+  task started on to HEAD.
+- **Rulings:** every ruling you made, one line each.
 
-Sort the findings before acting on any. The reviewer's severity labels
-are advice. Grade each by what a person using the software gets if it
-ships, not by whether the design happens to mention the input that
-triggers it.
+Its reviewers are sub-agents, so the reading stays out of this session;
+let them use the most capable model available: this is the one fresh
+pair of eyes the run gets. Don't replace the review with your own read
+of the diff: same author, same blind spots. Without a sub-agent tool,
+`linear-code-review` reviews the axes itself and says it was a
+self-review, which is weaker; say so in your final message too.
 
-- **Critical and important:** fix them, in one pass. Each fix starts with
-  a test that reproduces the finding and fails, then passes; then the
-  whole suite runs green. Commit, and comment on the issue of the task
-  the fix belongs to.
-- **Minor:** don't fix. List them in your final message as deferred, for
-  the user to decide. Every minor you fix is a change nobody asked for.
-- **A finding you decide not to fix** is a ruling, recorded on the
-  feature issue with its reason.
-- **What the reviewer set aside** as outside the plan: rule on each line
-  the same way. Nothing is dropped silently.
+`linear-code-review` sorts each finding into one of three kinds, and its
+rules replace any sorting of your own:
+
+- **Fix now:** straightforward, or inside what this feature built. It
+  fixes them test first and commits with `review` in the message. Then
+  comment on the issue of the task each fix belongs to, naming the
+  commit.
+- **Offer:** a smell, code nobody asked for, or a complex fix that
+  reaches beyond the feature. It asks the user, in one dialog at the end
+  of this step, which to fix, before you go on to Finish. Don't fix an
+  offer nobody ticked.
+- **Record only:** a U-turn on the plan, or something too big for a
+  review. It files a backlog issue for each, related to the feature
+  issue, or lists it in the review doc without Linear.
+
+A finding you decide should not stand as sorted (you are sure a label
+is wrong) is a ruling, recorded on the feature issue with its reason.
+What a reviewer declined to judge as outside the plan: rule on each line
+the same way. Nothing is dropped silently.
+
+`linear-code-review` writes the review's record (a comment on the
+feature issue, or the review doc) and hands back what was declined, what
+is open and what was recorded, for your final message.
 
 There is no second review and no second fix pass.
 
@@ -300,7 +316,8 @@ state it is in, then give these lists, each complete:
 
 - **Rulings I made**, in order, each with what it costs if wrong
 - **Not proved**: criteria left unticked, and what each needs
-- **Deferred minors** from the review
+- **From the review**: offers declined or left open, and findings
+  recorded, each with its issue or the review doc
 - **Noticed but not done**: things outside the plan worth an issue
 
 Then ask what to do with the branch, through the question dialog
@@ -313,8 +330,9 @@ choice is theirs:
 
 For a pull request, follow the repo's template and conventions, name the
 feature issue in it so Linear links the two, and report the link. Don't
-create follow-up issues for the deferred minors or the things you noticed
-unless they ask.
+create follow-up issues for declined offers or the things you noticed
+unless they ask. The review's record-only findings are the exception:
+`linear-code-review` files those itself, as the owner decided.
 
 ## Statuses
 
@@ -339,7 +357,9 @@ already in progress or done when the run starts is left where it is.
 
 The project's instructions override this table. Touch only the feature
 issue and its sub-issues. Don't change assignee, labels, priority or
-anything else on them, and don't cancel or delete an issue.
+anything else on them, and don't cancel or delete an issue. The one
+exception is the final review: `linear-code-review` may create backlog
+issues for its record-only findings, related to the feature issue.
 
 ## Without Linear
 
@@ -357,6 +377,10 @@ Everything above still applies, with these swaps:
   `**Status:** done, <base7>..<head7>. Checked: <command> → <result>`
 - **Rulings:** a `**Ruling:**` line under the task they belong to.
 - Commit the plan doc's changes with the task's work.
+- **The final review's record** is the review doc
+  (`docs/plans/YYYY-MM-DD-<topic>-review.md`) that `linear-code-review`
+  writes, and the plan doc's header gains a line under `Linear:` that
+  links it: `Review: [<file>](./<file>)`.
 
 ## Thoughts that mean stop and check
 
@@ -371,7 +395,7 @@ Everything above still applies, with these swaps:
 | "I'll update Linear after a few tasks" | The session can end before then. Record with the commit. |
 | "Let me check in before the next task" | Only the four stops stop you. |
 | "This criterion can't be tested here, I'll tick it anyway" | Leave it unticked and say what it needs. A false tick is worse than an open one. |
-| "I read my own diff carefully, the reviewer is redundant" | Same author, same blind spots. |
-| "The reviewer said minor, so it's minor" | Grade what the person gets, then decide. |
-| "I'll fix the minors while I'm in there" | Nobody asked. List them. |
+| "I read my own diff carefully, the review is redundant" | Same author, same blind spots. |
+| "That offer is small, I'll sort it as fix now" | The kinds come from the review's rules. Overrule one only as a recorded ruling. |
+| "I'll fix the offers while I'm in there" | Only the ones the user ticked. List the rest. |
 | "It's all done, I'll push and open the PR" | That's a stop. Ask. |
