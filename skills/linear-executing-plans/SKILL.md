@@ -58,6 +58,9 @@ sub-issue. From any one, find the others: an issue's agent notes give
 the plan's path, and the plan gives each task's issue. Read the plan in
 full once, and the design it names: conflicts inside the plan resolve
 against the design.
+A plan whose `Design:` line says `none (from an audit)` has no design to
+read: the plan is the authority, and each criterion names its own intent
+source.
 
 - **A feature issue or a plan:** work every task that isn't done, in
   order.
@@ -115,8 +118,68 @@ Note the current commit as the task's base.
 
 ### 2. Build it, test first
 
-Each acceptance criterion needs evidence, and a test is the best kind.
-For each criterion a test can prove:
+Each acceptance criterion needs evidence, and a test that was seen to
+fail and then pass is the best kind. The loop that produces it belongs
+to the `tdd-builder` agent, which runs it in a context of its own and
+reports what it watched. Hand it the task.
+
+**Dispatch** the agent `h3nr7-coding-tools:tdd-builder` with this brief.
+Give identifiers and paths, not pasted text: the agent reads the
+criteria from their source.
+
+```
+Job:        build
+Target:     <the task's title>
+Criteria:   <the sub-issue's identifier>; <the plan doc's path>, task <N>
+Intent:     <the design doc's path>
+Branch:     <the branch>, base <the task's base commit>
+Commit tag: <the sub-issue's identifier, or none>
+```
+
+Without Linear, `Criteria` is the plan doc task alone and there is no
+commit tag. If the user said to build on the default branch, say so on
+the `Branch` line: "the owner said to build here". The agent refuses the
+default branch otherwise. The tree must be clean when you dispatch, so
+commit anything of your own first. One task per dispatch, and one
+dispatch at a time.
+
+**Read the report.** For each criterion it says `proved`, `pinned` (the
+behaviour already existed, and the agent broke the code to watch the
+test fail) or `not proved`, with the test, the failure it saw and the
+pass. Then run the checks the report names yourself and read the output.
+The report is the agent's word. The failure it watched and the pass you
+ran are together what the completion contract means by a test seen to
+fail and then pass.
+
+Record each ruling in the report as a `Ruling:` comment on the task's
+issue, as you would your own. A criterion the report calls not proved is
+handled as step 4 says. What the agent noticed and did not do goes in
+your final message.
+
+**When the report and your run disagree.** If the report says pass and
+your run fails, the task isn't done. Dispatch once more, with the
+failure output in the brief. If it fails again, take the task yourself
+with the inline loop below.
+
+**When there is no report.** If the agent was cut off, read `git log`
+and `git status` to see how far it got. Dispatch once more for the
+criteria that have no evidence, and say in the brief that the tree may
+hold an interrupted change.
+
+**When the agent reports a stop.** Don't run the loop inline to get past
+it. A stop is not a failure to dispatch. Clear what it names, or record
+it:
+
+- No test runner, for a criterion that needs a test: that criterion
+  can't be proved here. Step 4 says what to do with it.
+- The target's own tests are already red: something that should pass is
+  failing. Find the cause, then dispatch again.
+- The default branch, or a tree with changes that aren't yours: put it
+  right, as Setup says, then dispatch again.
+
+**If the agent can't be dispatched** (no subagent tool, or no agent by
+that name), run the loop yourself and say in your final message that the
+agent was not used. For each criterion a test can prove:
 
 1. Write the test.
 2. Run it and watch it fail, for the reason you expect. A test that
@@ -126,19 +189,16 @@ For each criterion a test can prove:
 
 A criterion a test can't reasonably prove (a build that passes, a page
 that renders, a script's output) is proved by running the command it
-names and reading the output.
+names and reading the output. Follow the project's own conventions, stay
+inside the task, and commit when the task's work is done, with the
+issue's identifier in the message. This is the short form:
+`agents/tdd-builder.md` in this plugin is the full statement of the
+loop.
 
-When something fails that should pass, find the cause. Never patch the
-symptom to make the output match, and never weaken a test or a criterion
-to get past it: if the criterion is wrong, that is a ruling, recorded.
-
-Follow the project's own conventions for tests, structure and style, and
-stay inside the task. Something worth fixing that the task doesn't cover
-goes in your final message, not in this diff.
-
-Commit when the task's work is done, with the issue's identifier in the
-message, in the project's commit style. Several commits for one task is
-fine.
+Either way, when something fails that should pass, find the cause. Never
+patch the symptom to make the output match, and never weaken a test or a
+criterion to get past it: if the criterion is wrong, that is a ruling,
+recorded.
 
 ### 3. The completion contract
 
@@ -301,6 +361,8 @@ Everything above still applies, with these swaps:
 |---------|---------|
 | "I remember what this task says" | You remember a summary. The issue has the exact values, and maybe a ruling. Read it. |
 | "The code is obviously right, no need to watch the test fail" | A test you never saw fail proves nothing. It is one run. |
+| "The agent's report says it passed, that's enough" | The report is its word. Run the checks it names and read the output. |
+| "The agent stopped, so I'll do it inline" | A stop is not a failure to dispatch. Clear it or record it. |
 | "I'll run the suite once at the end" | Per-task runs are how you learn which task broke it. |
 | "The plan is wrong here, I'll just do the right thing" | Do the right thing and record the ruling. Unrecorded is secret. |
 | "I'll update Linear after a few tasks" | The session can end before then. Record with the commit. |
