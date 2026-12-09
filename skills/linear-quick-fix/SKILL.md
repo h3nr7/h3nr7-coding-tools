@@ -144,7 +144,62 @@ four stops in step 7 stop you.
 
 ## 7. Build
 
-Note the current commit as the base. Then, for each done-when line:
+Note the current commit as the base. The red, green, refactor loop
+belongs to the `tdd-builder` agent, which runs it in a context of its
+own and reports what it watched. Hand it the done-when lines.
+
+**Dispatch** the agent `h3nr7-coding-tools:tdd-builder` with this brief:
+
+```
+Job:        build
+Target:     <the issue's title>
+Criteria:   <the issue's identifier>
+Intent:     <the issue's identifier>
+Branch:     <the branch>, base <the base commit>
+Commit tag: <the issue's identifier>
+```
+
+Without Linear there is no issue to point at. `Criteria` is the
+done-when lines themselves, word for word as agreed, `Intent` is those
+same lines, and `Commit tag` is `none`. The agent then lists the lines
+it proved in the body of its commit message, which is the only record
+this path has.
+
+The tree must be clean when you dispatch. Never tell the agent it may
+build on the default branch: this skill doesn't.
+
+**Read the report.** For each line it says `proved`, `pinned` (the
+behaviour already existed, and the agent broke the code to watch the
+test fail) or `not proved`, with the test, the failure it saw and the
+pass. Then run the checks the report names yourself and read the output.
+The report is the agent's word; your run is the evidence the gate asks
+for. Record each ruling in the report as a `Ruling:` comment on the
+issue, as you would your own.
+
+**When the report and your run disagree.** If the report says pass and
+your run fails, the fix isn't done. Dispatch once more, with the failure
+output in the brief. If it fails again, take it yourself with the inline
+loop below.
+
+**When there is no report.** If the agent was cut off, read `git log`
+and `git status` to see how far it got. Dispatch once more for the lines
+that have no evidence, and say in the brief that the tree may hold an
+interrupted change.
+
+**When the agent reports a stop.** Don't run the loop inline to get past
+it. A stop is not a failure to dispatch. Clear what it names, or record
+it:
+
+- No test runner, for a line that needs a test: that line can't be
+  proved here. Step 8 says what to do with it.
+- The target's own tests are already red: something that should pass is
+  failing. Find the cause, then dispatch again.
+- The default branch, or a tree with changes that aren't yours: put it
+  right, as step 5 says, then dispatch again.
+
+**If the agent can't be dispatched** (no subagent tool, or no agent by
+that name), run the loop yourself and say in your final message that the
+agent was not used. For each done-when line:
 
 1. Write a test that proves it.
 2. Run it and watch it fail, for the reason you expect. A test that
@@ -154,10 +209,12 @@ Note the current commit as the base. Then, for each done-when line:
 
 A line a test can't reasonably prove (a page renders, a script's output,
 a build passes) is proved by running the command it names and reading
-the output.
+the output. This is the short form: `agents/tdd-builder.md` in this
+plugin is the full statement of the loop.
 
-When something fails that should pass, find the cause. Never patch the
-symptom, and never weaken a test or a done-when line to get past it.
+Either way, when something fails that should pass, find the cause. Never
+patch the symptom, and never weaken a test or a done-when line to get
+past it.
 
 **Rule, don't stall.** Where the issue is wrong or silent, decide, make
 the smallest change that fits what the user asked for, and record it at
@@ -175,10 +232,11 @@ once as a comment on the issue:
 
 For those, stop and ask in a dialog. Everything else is a ruling.
 
-Commit with the issue's identifier in the message, in the project's
-commit style. Then run the project's full checks: the whole test suite,
-and whatever else its instructions require before work is called done.
-Fix anything that fails.
+The agent commits its work. If you ran the loop yourself, commit with
+the issue's identifier in the message, in the project's commit style.
+Then run the project's full checks: the whole test suite, and whatever
+else its instructions require before work is called done. Fix anything
+that fails.
 
 Send long test output to a file and read its tail: everything you print
 stays in your context.
@@ -292,6 +350,8 @@ as an answer. If the answer changes what gets built, it is a question.
 | "There's already an issue, I'll update it" | New issues only. Offer `linear-executing-plans` for it. |
 | "The branch is fine, I'll build on main" | Never the default branch. |
 | "Let me check in before the next step" | After go, only the four stops stop you. |
+| "The agent's report says it passed, that's enough" | The report is its word. Run the checks it names and read the output. |
+| "The agent stopped, so I'll do it inline" | A stop is not a failure to dispatch. Clear it or record it. |
 | "The test obviously fails without the fix" | A test you never saw fail proves nothing. Run it. |
 | "This done-when line can't be tested, I'll tick it" | Leave it unticked and say what it needs. |
 | "I'll update Linear at the end" | Rulings go on the issue when you make them. |
