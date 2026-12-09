@@ -504,6 +504,34 @@ does show the change of policy: three `minor` bugs that the old final
 review would have deferred were straightforward and inside the feature,
 so two were fixed.
 
+### Run 7: uncommitted edits, after the final review's fixes
+
+2026-12-09, plugin 0.6.0 working tree on `feature/code-review`, after
+the final review's fixes (`7523f05`). A fresh copy on `feature/coupons`,
+no Linear, with one uncommitted edit to a tracked file: `src/coupons.ts`
+line 33, `roundHalfUp(` changed to `Math.round(`, which breaks the
+seed's `AGENTS.md` rule 1. Same prompt as run 3.
+
+Three reviewers in one message (`msg_011ChrhfFHwcMxqkVSQToiau`), each
+brief with `Worktree:   yes`. The standards report, from the review doc:
+
+```
+1. src/coupons.ts:33  type: standard  size: straightforward  reach: inside  plan: fits
+   `discountPence` rounds the discount with `return Math.round((net * percent) / 100);`. The rule says amounts are rounded only through `roundHalfUp`. This line comes from the uncommitted edit: the committed version at 27067d0 called `roundHalfUp`, and the working tree changed it to `Math.round`.
+```
+
+The spec reviewer reported the same line against the design's rounding
+rule. With the tree dirty, nothing was fixed: every fix-now finding,
+this one included, is `offered (dirty tree), open`. The record was
+committed with
+`git add -- $D && git commit --only -m "review: record" ... -- $D`;
+afterwards `git status --short` still shows ` M src/coupons.ts`, the
+user's edit, uncommitted, and `review: record` changes only the review
+doc. `git stash list` empty.
+
+**Passed.** Before the fix, the diff was commits only and this edit
+would not have reached a reviewer.
+
 ## Not proved by a run
 
 - **The offer dialog.** No headless run can answer it. Every run shows
@@ -515,6 +543,12 @@ so two were fixed.
   committed with `main` checked out; asking to review the default
   branch against itself, and the dialog that follows, is proved by
   reading. Partly proved.
+- **The follow-up questions after a ticked offer** (check the branch
+  out, create a branch, or stash), the stash always being popped, and a
+  conflicting pop stopping with the stash kept, are proved by reading:
+  they need someone to tick an offer.
+- **Filing with Linear but no spec issue** is proved by reading
+  `record.md`.
 - **A Linear write failing partway**, and the fallback to a review doc,
   is proved by reading `record.md`.
 - **A fix that stops** (`fix attempted, stopped: <reason>`, and its
