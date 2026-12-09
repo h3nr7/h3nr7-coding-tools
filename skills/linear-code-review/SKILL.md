@@ -46,10 +46,11 @@ you:
   issue. Skip step 2.
 - **Built here:** the feature's commit range, base to HEAD. That range
   is the target: the branch is HEAD and the base is the range's base.
-  Skip step 1's defaults.
+  Skip step 1's defaults for choosing them, but do its checks and notes.
 - **Rulings:** the rulings it made, one line each.
 
-Work through steps 3 to 8 as written, then hand back four things: the
+Work through step 1's checks and notes, then steps 3 to 8 as written,
+and hand back four things: the
 summary, the offers declined or still open, the findings recorded (with
 their issues or the review doc), and where the record is. The calling
 skill puts these in its final message.
@@ -71,16 +72,20 @@ Then check, before anything is dispatched:
 
 - `git rev-parse --verify <base>` and `<branch>` resolve. If either
   doesn't, stop and say which ref didn't resolve.
-- The diff is not empty: `git diff --merge-base <base> <branch> --stat`,
-  plus, when the branch is the checked-out one, untracked files
-  (`git ls-files --others --exclude-standard`). If there is nothing,
-  stop and say so.
+- The diff is not empty. For a branch that isn't checked out it is
+  `git diff --merge-base <base> <branch> --stat`. For the checked-out
+  branch it is the working tree against the base,
+  `git diff --merge-base <base> --stat`, so uncommitted edits count,
+  plus untracked files (`git ls-files --others --exclude-standard`). If
+  there is nothing, stop and say so.
 
 Note three things for later: the base and head commits, whether the
 branch is the checked-out one, and whether the tree is clean
-(`git status --porcelain` is empty; untracked files count). Then run the
-project's test suite once at the branch's head, as the baseline for
-step 6. Send long output to a file and read its tail.
+(`git status --porcelain` is empty; untracked files count). Then, when
+the branch is checked out, run the project's test suite once in the
+tree, as the baseline step 6 compares with: a test failing here is not
+one a fix broke. A branch that isn't checked out gets no fixes, so it
+needs no baseline. Send long output to a file and read its tail.
 
 **A branch that isn't checked out** is read by ref and never switched
 to. It gets a review and a record but no fixes (step 6).
@@ -133,11 +138,16 @@ Axis:       standards | spec | correctness
 Depth:      shallow | full            (correctness only)
 Base:       <base sha>
 Head:       <head sha>
+Worktree:   yes | no
 Spec:       <plan and design paths; or the issue's description and criteria, pasted; or none>
 Standards:  <the paths from step 3, or none>
 Built here: <base7>..<head7>, or the range the calling skill gave
 Rulings:    <one line each, or none>
 ```
+
+`Worktree: yes` when the branch is the checked-out one: the reviewer
+then reads the working tree, so uncommitted edits and untracked files
+are part of the change. `no` for a branch read by ref.
 
 Give paths, not pasted text, except for an issue: the reviewer has no
 Linear tools, so paste the issue's description and acceptance criteria
@@ -174,14 +184,15 @@ Each finding gets one kind. Apply this table, first match wins:
 
 | Finding | Kind |
 |---|---|
+| `type: failing check` in a file the diff doesn't touch | **record only** |
 | `plan: reverses`, or `size: highly complex` | **record only** |
 | `type: smell` | **offer** |
 | `type: not asked for` | **offer** |
 | `size: complex` and `reach: beyond` | **offer** |
 | anything else | **fix now** |
 
-- **Record only** is a U-turn on the plan or something too big to fix
-  in a review. It is reported and recorded, and fixed later as its own
+- **Record only** is a U-turn on the plan, something too big to fix in
+  a review, or a check that was already failing before this change. It is reported and recorded, and fixed later as its own
   request: `linear-quick-fix` for a contained fix, `linear-brainstorming`
   for a U-turn.
 - **Offer**: the user picks which to fix, in step 7. A smell is a
@@ -192,8 +203,17 @@ Each finding gets one kind. Apply this table, first match wins:
 
 **One place, two axes.** When two axes report the same problem at the
 same place, it is one fix and stays in both reports. If their kinds
-differ, a `failing check` is fixed now; otherwise the more cautious kind
-wins: record only over offer, offer over fix now.
+differ, the more cautious kind wins: record only over offer, offer over
+fix now. One exception: a `failing check` in a file the diff touches is
+fixed now over an offer, because the branch broke it. Record only still
+wins over it: a U-turn is never undone without a yes.
+
+**A label that is plainly wrong** (say, `straightforward` on a change
+that rewrites the plan's data model) goes back to that reviewer once,
+with the reason, as a missing label does. If the retry keeps it and you
+are still sure, sort the finding your way and say so beside it in the
+record: `Ruling: <kind>, not <kind>. Why: <reason>.` A calling skill
+also records that ruling on its feature issue.
 
 **When fixing isn't possible** (step 6's conditions), every fix-now
 finding becomes an offer, with the reason beside it.
@@ -220,7 +240,9 @@ fix the cause, and never weaken or skip the test. Run the suite until
 those tests pass, then commit with `review` in the message, saying which
 test it makes pass. If you can't find the cause, leave it: its outcome is
 `fix attempted, stopped: <what you found>`. A failure in a file the diff
-doesn't touch was not caused by this change: name it, don't fix it.
+doesn't touch was not caused by this change: it is record only (step 5),
+not fixed here. Before committing, check the suite against step 1's
+baseline: nothing that passed there may fail now.
 
 **2. Then the rest.** Dispatch `h3nr7-coding-tools:tdd-builder` once,
 with every other fix-now finding as a criterion:
@@ -245,7 +267,8 @@ existing green tests.
 Read the report. Then run the suite yourself and compare it with the
 baseline on the report's `Checks` line. A new failure is the agent's:
 dispatch once more with the failure in the brief. A failure that was
-already in the baseline is only named. A line the report calls
+already in that baseline is not the agent's; it is already a finding
+(record only, if it is outside the diff). A line the report calls
 `not proved`, or a `Stopped:` the agent couldn't clear, is
 `fix attempted, stopped: <reason>`.
 
@@ -276,10 +299,22 @@ record; print one only when the user asks.
 **The offers.** If there are any, ask in one multi-select dialog which
 to fix: each offer as an option, with its file and line and why it
 wasn't fixed automatically. Fix the ones they tick by step 6's path, and
-record the rest as `offered, declined`. If the tree is dirty and they
-tick any, ask next whether to stash (`git stash push -u`, fix,
-`git stash pop`) or stop so they can commit first. Nothing is stashed
-without that yes.
+record the rest as `offered, declined`. If what blocked step 6 still
+blocks a ticked fix, ask next, one question at a time:
+
+- **The branch isn't checked out:** check it out, or stop. On a yes,
+  switch (the tree must be clean to switch) and fix.
+- **The default branch is checked out:** create a branch for the fixes
+  from HEAD, named by the project's rules or `review/<topic>`, or stop.
+  On a yes, create it, switch, and fix there.
+- **The tree is dirty:** stash (`git stash push -u`), or stop so they
+  can commit first. On a yes: stash, fix, then always `git stash pop`,
+  also when a fix stopped. If the pop conflicts, stop there: git keeps
+  the stash, so don't resolve, drop or re-apply it. Tell the user the
+  stash entry and the conflicting files, and leave the record
+  uncommitted.
+
+Nothing is switched, created or stashed without that yes.
 
 If the dialog can't be answered (a session with no one to ask), record
 the offers as `offered, open`.
@@ -302,8 +337,11 @@ it shows what happened. `references/record.md` has the formats.
 
 Commit the review doc as the last commit on the reviewed branch, with
 the message `review: record`, so it never dirties the tree for a later
-fix. On the default branch, or a branch that isn't checked out, leave it
-uncommitted and say so.
+fix. Commit only the record, whatever else is staged:
+`git add -- <doc> && git commit --only -m "review: record" -- <doc>`
+(add the plan doc to both lists when its `Review:` line changed). On the
+default branch, or a branch that isn't checked out, leave it uncommitted
+and say so.
 
 A review with no findings still leaves a record that says so.
 
@@ -320,9 +358,9 @@ the options as a short numbered list, and stop.
 
 You ask at most these: the base, when on the default branch with none
 named; which issue is the spec, when the commits name unrelated ones;
-where the spec is, when none is found; which offers to fix; stash or
-stop, when the tree is dirty; and which project, when filing with no
-spec issue.
+where the spec is, when none is found; which offers to fix; check out
+the branch, create one, or stash, when step 6's conditions still block a
+ticked fix (step 7); and which project, when filing with no spec issue.
 
 ## Never
 
@@ -345,6 +383,6 @@ spec issue.
 | "The tree has a stray file, I'll stash it and fix" | Not without a yes. Offer the fixes. |
 | "The user will want to see the full reports" | They get the summary. The reports go in the record. |
 | "The fixes changed a lot, another review would be safer" | There is no second review. Record what's left. |
-| "The reviewer said straightforward but it touches the plan" | Sort by the labels. If a label is plainly wrong, retry the reviewer once. |
+| "The reviewer said straightforward but it touches the plan" | Sort by the labels. A label that is plainly wrong goes by step 5's rule: one retry, then a recorded ruling. |
 | "The test is red, I'll loosen it" | Find the cause. A test the branch broke is the branch's bug. |
 | "I'll write the record now and update it after the offers" | Once, after the offers are settled. |

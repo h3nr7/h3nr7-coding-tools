@@ -48,18 +48,20 @@ Axis:       standards | spec | correctness
 Depth:      shallow | full            (correctness only)
 Base:       <sha or ref>
 Head:       <sha or ref>
+Worktree:   yes | no
 Spec:       <plan and design paths; or the issue's description and criteria, pasted; or none>
 Standards:  <paths of the files that document how code is written; or none>
 Built here: <the commit range or files built in this session or this feature>
 Rulings:    <one line each, or none>
 ```
 
-**The diff** is `git diff --merge-base <Base> <Head>`, and the commits
-are `git log <Base>..<Head> --oneline`. Start with
-`git diff --merge-base <Base> <Head> --stat`. When `Head` is the
-checked-out branch, also look at untracked files
-(`git ls-files --others --exclude-standard`): they are part of the
-change. Read the spec and the standards before the diff, then the diff,
+**The diff** depends on `Worktree`. With `Worktree: yes`, Head is the
+checked-out branch and the change is the working tree against the base:
+`git diff --merge-base <Base>`, which includes edits not yet committed,
+plus untracked files (`git ls-files --others --exclude-standard`). With
+`Worktree: no`, or the field missing, it is the commits only:
+`git diff --merge-base <Base> <Head>`. Start with the same command and
+`--stat`. The commits are `git log <Base>..<Head> --oneline`. Read the spec and the standards before the diff, then the diff,
 then the code around it where you need to.
 
 ## The labels
@@ -208,8 +210,9 @@ security problems, and don't judge whether tests prove their criteria.
    (`package.json`, `pyproject.toml`, `Makefile`, `Cargo.toml` and the
    like). Use the project's own package manager.
 2. **Run them at Head:** the test suite, and the lint and type check
-   where the repo has them. If Head is not the checked-out branch, run
-   them in a temporary worktree of Head. Send long output to a file in
+   where the repo has them. With `Worktree: yes`, run them in the
+   working tree as it is; otherwise run them in a temporary worktree of
+   Head. Send long output to a file in
    a temporary directory outside the repo, and read its tail.
 3. **Report each failure** (`type: failing check`): the command, the
    failing test or error, and whether it is in a file the diff touches.

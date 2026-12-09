@@ -19,7 +19,7 @@ Each finding carries its kind and one outcome:
 | `offered, declined` | offered, and the user didn't tick it |
 | `offered, open` | offered, and nobody could answer the dialog |
 | `recorded → <issue>` | record only, filed as a backlog issue |
-| `recorded, follow-up` | record only, with no Linear: listed under Follow-ups |
+| `recorded, follow-up` | record only, not filed as an issue: listed under Follow-ups |
 | `fix attempted, stopped: <reason>` | a fix was tried and didn't finish |
 
 An axis that never reported is `not reviewed`. A finding that was
@@ -121,6 +121,15 @@ Search the team's open issues before filing, so the same finding isn't
 filed twice by a second review. If a matching open issue exists, link it
 in the record instead.
 
+**With Linear but no spec issue,** the review doc is the record, and the
+skill offers to file the record-only findings and stopped fixes as
+issues, asking which project. For each one the user picks, file the
+issue above with these changes: the team the repo's recent issues use,
+the project the user named, no relation, the first line
+`Found by a code review of <branch> (<base7>..<head7>).`, and
+`Review record: <the review doc's path>` in the agent notes. Then put
+`recorded → <issue>` beside the finding in the review doc.
+
 ## The review doc
 
 `docs/plans/YYYY-MM-DD-<topic>-review.md`. The date is the first
@@ -192,12 +201,21 @@ older sections.
 
 **Committing it.** Commit the review doc on its own, as the last commit
 on the reviewed branch, with the message `review: record`. Commit only
-the review doc. On the default branch, or on a branch that isn't checked
-out, leave it uncommitted and say so in the summary.
+the review doc, even when the user has other changes staged:
+
+```bash
+git add -- <doc> && git commit --only -m "review: record" -- <doc>
+```
+
+`--only` leaves whatever else was staged as it was. On the default
+branch, or on a branch that isn't checked out, leave it uncommitted and
+say so in the summary. If a stash pop conflicted (SKILL.md, step 7),
+leave it uncommitted too.
 
 **Inside `linear-executing-plans` without Linear,** the plan doc's
 header gets a line under `Linear:` that links the review doc:
-`Review: [<file>](./<file>)`. Commit that change with the review doc.
+`Review: [<file>](./<file>)`. Commit that change with the review doc,
+naming the plan doc in both lists of the command above.
 
 ## When a Linear write fails
 

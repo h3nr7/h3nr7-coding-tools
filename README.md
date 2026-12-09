@@ -27,7 +27,7 @@ a skill that does the copying.
 | Agent | What it does |
 |---|---|
 | `tdd-builder` | Proves behaviour with tests, test first: red, green, refactor. It has two jobs. **Audit** reads code and its tests and reports what is untested or weakly tested, and writes nothing. **Build** takes acceptance criteria one at a time: a failing test, the least code that passes, a tidy, then a commit and a report of what it watched fail and pass. Behaviour that already works is pinned: it breaks the code to see the test fail, then restores it. |
-| `code-reviewer` | Reviews one axis of a diff (standards, spec or correctness) and reports findings, each with a file, a line and labels for type, size, reach and whether it fits or reverses the plan. Read-only: it edits nothing, commits nothing and never switches branch; checks that need a build run in a temporary copy. |
+| `code-reviewer` | Reviews one axis of a diff (standards, spec or correctness) and reports findings, each with a file, a line and labels for type, size, reach and whether it fits or reverses the plan. Read-only: it edits nothing, commits nothing and never switches branch; it runs the checks in the working tree when the reviewed branch is checked out, and otherwise in a temporary worktree outside the repo. |
 
 `linear-executing-plans`, `linear-quick-fix`, `linear-tdd` and
 `linear-code-review` dispatch `tdd-builder` with a brief and keep the

@@ -283,9 +283,10 @@ rules replace any sorting of your own:
   review. It files a backlog issue for each, related to the feature
   issue, or lists it in the review doc without Linear.
 
-A finding you decide should not stand as sorted (you are sure a label
-is wrong) is a ruling, recorded on the feature issue with its reason.
-What a reviewer declined to judge as outside the plan: rule on each line
+A label you are sure is wrong goes by `linear-code-review`'s rule for
+it (step 5): one retry of the reviewer, then a ruling beside the finding
+in the record, which you also record on the feature issue with its
+reason. What a reviewer declined to judge as outside the plan: rule on each line
 the same way. Nothing is dropped silently.
 
 `linear-code-review` writes the review's record (a comment on the
@@ -331,8 +332,9 @@ choice is theirs:
 For a pull request, follow the repo's template and conventions, name the
 feature issue in it so Linear links the two, and report the link. Don't
 create follow-up issues for declined offers or the things you noticed
-unless they ask. The review's record-only findings are the exception:
-`linear-code-review` files those itself, as the owner decided.
+unless they ask. The review's record-only findings and stopped fixes
+are the exception: `linear-code-review` files those itself, as the owner
+decided.
 
 ## Statuses
 
@@ -359,7 +361,8 @@ The project's instructions override this table. Touch only the feature
 issue and its sub-issues. Don't change assignee, labels, priority or
 anything else on them, and don't cancel or delete an issue. The one
 exception is the final review: `linear-code-review` may create backlog
-issues for its record-only findings, related to the feature issue.
+issues for its record-only findings and stopped fixes, related to the
+feature issue.
 
 ## Without Linear
 

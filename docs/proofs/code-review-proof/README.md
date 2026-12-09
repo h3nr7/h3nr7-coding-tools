@@ -254,6 +254,22 @@ a2233e7 cart
 
 `cf36001` changes `src/coupons.ts` and adds 14 lines to
 `src/coupons.spec.ts`; `2c6820b` changes one line of `src/cart.ts`.
+
+The reviewers changed nothing. HEAD before the dispatch was the copy's
+starting commit, `ed874f2` (`git rev-parse HEAD` saved before the run).
+Every tool call the three reviewers made (by `parent_tool_use_id`) is a
+read: `git diff --merge-base ... --stat`, `git diff`, `git status
+--short`, `git log`, `ls`, `cat` and `grep`. Between the dispatch and the
+main session's first edit, the outer session ran only `cat -n`,
+`git diff` and `sed -n`. So `git status --short` and `git rev-parse HEAD`
+were the same when the last reviewer returned as before the dispatch.
+
+F2's and F3's code is unchanged: `git diff ed874f2 cf36001 --
+src/coupons.ts` touches only `applyCoupon`'s lookup (the case fix), so
+`discountPence` and `totalWithCoupons` are as the branch left them;
+`total` in `src/cart.ts` is still "the subtotal plus VAT"; and
+`git diff --quiet ed874f2 HEAD -- src/invoice.ts src/receipt.ts`
+exits 0.
 `git status --short` and `git stash list` are empty, and `pnpm test`
 gives `Tests 23 passed (23)`.
 
@@ -368,6 +384,14 @@ I reviewed `feature/coupons` and changed no code, because the working tree wasn'
 Fixed now 0   Offered 5   Recorded 1
 ```
 
+The review doc's findings for F1 and F5, word for word:
+
+```
+- **Standards 1.** `src/cart.ts:16` the guard changed from `qty < 0` to `qty <= 0`, so a quantity of 0 throws, against the README's "A quantity of 0 is allowed and adds nothing". *fix now → offered (dirty tree), open*
+- **Spec 2.** `src/coupons.ts:16` codes are compared with `===`, so `applyCoupon(cart, "save10")` throws instead of applying `SAVE10`. No test covers it. *fix now → offered (dirty tree), open*
+- **Correctness 1.** `src/cart.ts:16` `pnpm test` fails: "adds nothing for a line with a quantity of 0" throws `RangeError: qty must not be negative` from `lineTotal`. *fix now → offered (dirty tree), open*
+```
+
 `git stash list` empty; `NOTES.txt` still untracked; the only new
 commit is `review: record`, which adds the review doc and nothing else.
 **Passed.**
@@ -459,8 +483,9 @@ wording. The plan doc's header gained:
 Review: [2026-12-01-coupons-review.md](./2026-12-01-coupons-review.md)
 ```
 
-The review doc took the plan's date, not the run's, so it pairs with
-the plan. `pnpm test` gives `Tests 27 passed (27)`. `git branch -a`
+The review doc was named with the plan's date (2026-12-01), where
+`record.md` says the first review's date (run 3 used it). A small
+deviation in a throwaway copy, noted rather than ruled on. `pnpm test` gives `Tests 27 passed (27)`. `git branch -a`
 shows `feature/coupons` and `main` and no remote; `main` is still at
 `04b5be2`, where the seed left it. The final message lists the rulings,
 "From the review" and "Noticed but not done", then asks:
