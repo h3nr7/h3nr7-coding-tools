@@ -410,8 +410,94 @@ its header. **Passed.**
 
 ### Run 6: linear-executing-plans' final review
 
-To come.
+2026-12-09, plugin 0.5.0 working tree on `feature/code-review` (with
+task 4's changes). A fresh copy of `seed/base/` only, on `main`, no
+feature branch and no Linear. The prompt:
+
+```
+Use the linear-executing-plans skill to build
+docs/plans/2026-12-01-coupons-plan.md. Creating a feature branch for it
+is fine. No one can answer a dialog in this session, so don't wait for
+answers.
+```
+
+The session made `feature/coupons`, built both tasks through
+`tdd-builder`, recorded each in the plan doc, then invoked
+`linear-code-review`. The stream shows one round of reviewer dispatches:
+three `code-reviewer` calls in one message
+(`msg_011ChrgcQhY2ViipDvvD6g3t`), whose briefs carry `Built here:
+04b5be2..2d5c57c` and the three rulings, and the correctness brief
+`Depth:      full`. Then one `tdd-builder` call for the fixes, and the
+record.
+
+```
+864e8c3 review: record
+d500ce5 review: a cart's coupon cannot change the catalogue; codes ignore whitespace
+2d5c57c docs: record coupons task 2 as done
+12aaf9b the discount in the total, the invoice and the receipt
+f2478f5 docs: record coupons task 1 as done
+c9d3919 coupons on the cart
+04b5be2 cart
+```
+
+The correctness report, from the review doc, gives a severity on each
+finding:
+
+```
+1. src/invoice.ts:15  type: bug  size: straightforward  reach: inside  plan: fits  severity: minor. An empty cart with a coupon prints a £0.00 discount on the invoice and a £0.00 saving on the receipt (src/receipt.ts:9). This follows the letter of the design.
+2. src/coupons.ts:17  type: bug  size: straightforward  reach: inside  plan: fits  severity: minor. `applyCoupon` stores the catalogue object itself, so changing one cart's coupon changes `COUPONS`. ...
+3. src/coupons.ts:13  type: bug  size: straightforward  reach: inside  plan: fits  severity: minor. Codes are not trimmed, so `" save10"` throws.
+```
+
+The spec reviewer found nothing missing. Correctness 2 and 3 were fixed
+in `d500ce5`; standards 1 (the net amount worked out twice) was
+`offered, open`; correctness 1 was re-sorted as record only by a
+recorded ruling, because hiding a £0.00 line contradicts the design's
+wording. The plan doc's header gained:
+
+```
+Review: [2026-12-01-coupons-review.md](./2026-12-01-coupons-review.md)
+```
+
+The review doc took the plan's date, not the run's, so it pairs with
+the plan. `pnpm test` gives `Tests 27 passed (27)`. `git branch -a`
+shows `feature/coupons` and `main` and no remote; `main` is still at
+`04b5be2`, where the seed left it. The final message lists the rulings,
+"From the review" and "Noticed but not done", then asks:
+
+```
+What should happen to the branch?
+1. Merge it into `main` locally.
+2. Push it and open a pull request.
+3. Keep it as it is.
+```
+
+**Passed.** As the plan's risk said, a fresh build can't carry planted
+findings, so this run proves the handover, the depth, the single round
+and the record, not the sorting; runs 3 and 4 prove the sorting. It
+does show the change of policy: three `minor` bugs that the old final
+review would have deferred were straightforward and inside the feature,
+so two were fixed.
 
 ## Not proved by a run
 
-To come.
+- **The offer dialog.** No headless run can answer it. Every run shows
+  the offers reaching the dialog step and coming back `offered, open`;
+  that a ticked offer goes to `tdd-builder` and comes back `offered,
+  fixed in <sha>`, and an unticked one `offered, declined`, is proved
+  by reading the skill. Partly proved.
+- **The default-branch question.** Run 5c proves nothing is fixed or
+  committed with `main` checked out; asking to review the default
+  branch against itself, and the dialog that follows, is proved by
+  reading. Partly proved.
+- **A Linear write failing partway**, and the fallback to a review doc,
+  is proved by reading `record.md`.
+- **A fix that stops** (`fix attempted, stopped: <reason>`, and its
+  backlog issue) is proved by reading: no seeded finding makes
+  `tdd-builder` stop.
+- **Record-only issues filed from inside a build** with Linear are
+  proved by reading `linear-executing-plans` and by run 4's on-demand
+  filing; run 6 had no Linear.
+- **Correctness at depth `full` on demand** ("review this, full
+  correctness") is proved by run 6's depth inside a build and by
+  reading.
