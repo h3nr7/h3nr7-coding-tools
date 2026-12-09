@@ -217,7 +217,15 @@ that read files, ran `pnpm test` and evaluated the functions with
 
 2026-12-09, plugin 0.5.0 (uncommitted), `claude-opus-5-5`. **Passed**,
 in two halves: the skill's flow in a nested session with no Linear, and
-its Linear steps by hand from the builder's own session.
+its Linear steps by hand from the builder's own session. **Two gates are
+partly proved**: that the skill *shows* the gap list to the owner before
+writing anything, and that it shows the issue before filing it. This
+run proves nothing was written before the approval, but its gates were
+answered in the prompt, so it cannot show the skill stopping to show
+either one. Run 6b printed its list only because its prompt asked it
+to. To prove them, the owner runs `linear-tdd` on a fresh copy of the
+seed in an interactive session, with Linear, and checks that it stops
+with the gap list at step 4 and again with the issue at step 5.
 
 Why split: the skill shows the owner the issue before filing it (step
 5). A headless session answering its own gates has no owner to show it
@@ -271,7 +279,7 @@ What the session did, in order:
    approval answered in the prompt, this headless session did not print
    the gap list as a message before applying it. Nothing had been
    written yet: the audit wrote nothing, and the branch and plan doc
-   came after. Run 6b, asked to report the list, printed it in full.
+   came after.
 4. Made `tests/price`, wrote
    `docs/plans/2026-12-09-price-tests-plan.md` with
    `Design: none (from an audit)`, `Linear: not available`, the four
@@ -284,11 +292,45 @@ What the session did, in order:
    claim with `node -e`, then ticked the four criteria and closed the
    plan with the range, the check, the outcomes and the ruling.
 
-Inside the agent: criterion 1 failed on the original code with
-`expected 502 to be 503`, and `applyDiscount` was changed from
-`Math.floor` to `Math.round`. Criteria 2, 3 and 4 passed at once and
-were pinned, each by breaking the product line, watching the test fail
-and restoring it. One commit, with the test and the fix together.
+The build report's lines for the criteria, word for word:
+
+```
+Job: build   Branch: tests/price   Commits: 017c6bc..d45aef7
+
+1. `applyDiscount(1005, 50)` returns `503`, rounded half up as the README says. -- proved
+   Test:  src/price.spec.ts::applyDiscount > rounds a half penny up
+   Red:   pnpm vitest run -t "rounds a half penny up" -> AssertionError: expected 502 to be 503
+   Green: pnpm vitest run -t "rounds a half penny up" -> pass (after Math.floor -> Math.round)
+2. `convert(1000, "EUR", client)` resolves to `1200` when the client's rate is `1.2`. -- pinned
+   Test:  src/price.spec.ts::convert > multiplies the amount by the client's rate
+   Red:   with `Math.round(pence * rate)` broken to `Math.round(pence)` -> expected 1000 to be 1200
+   Green: line restored exactly -> pass
+3. `parsePrice("-12.50")` throws a `RangeError`. -- pinned
+   Test:  src/price.spec.ts::parsePrice > rejects a negative amount with a RangeError
+   Red:   with `amount < 0` broken to `amount < -1e9` -> expected function to throw an error, but it didn't
+   Green: line restored exactly -> pass
+4. `formatPrice(1250)` returns `"£12.50"`. -- pinned
+   Test:  src/price.spec.ts::formatPrice > writes pence as pounds
+   Red:   with the "." removed from the return template -> expected '£1250' to be '£12.50'
+   Green: line restored exactly -> pass
+
+Checks: pnpm test -> 6 passed (6); baseline was 2 passed (2)
+Product code changed: src/price.ts, applyDiscount: Math.floor -> Math.round (criterion 1)
+Stopped: no
+```
+
+One commit, with the tests and the fix together. Its only product
+change, from `git diff 75114f1..HEAD -- src/price.ts`:
+
+```
+-  return Math.floor(pence * (1 - percent / 100));
++  return Math.round(pence * (1 - percent / 100));
+```
+
+So `parsePrice` is untouched and `parsePrice("")` still returns `0`.
+The session's final message names it among the cases left out:
+"`parsePrice("")` and `parsePrice("   ")` return `0` instead of
+throwing."
 
 ```
 91e7b57 docs: close the price tests plan
@@ -357,10 +399,48 @@ Commit tag: none
 ```
 
 Inside the agent: a baseline `pnpm test`, then a failing test before
-each piece of product code, three commits. After the report the skill
+each piece of product code, three commits. The report's lines for the
+criteria, word for word:
+
+```
+Job: build   Branch: feature/vat   Commits: 05fa521..d01363c
+
+1. `addVat(1000, 20)` returns `1200` and `addVat(1005, 10)` returns `1106`:
+   the VAT is added and the result is rounded half up. -- proved
+   Test:  src/price.spec.ts::addVat > adds VAT at the given percentage
+   Red:   pnpm test -t "adds VAT at the given percentage" -> TypeError: addVat is not a function
+   Green: pnpm test -t "adds VAT at the given percentage" -> pass
+   Test:  src/price.spec.ts::addVat > rounds half a penny up
+   Red:   pnpm test -t "rounds half a penny up" -> AssertionError: expected 1105.5 to be 1106
+   Green: pnpm test -t "rounds half a penny up" -> pass
+
+2. `addVat(1234, 0)` returns `1234`. -- pinned
+   Test:  src/price.spec.ts::addVat > leaves the amount unchanged at a rate of zero
+   Red:   with the return line broken to use `(rate || 20)`,
+          pnpm test -t "leaves the amount unchanged at a rate of zero" -> AssertionError: expected 1481 to be 1234
+   Green: line restored, same command -> pass; `git diff -- src/price.ts` empty
+
+3. `addVat(1000, -5)` throws a `RangeError` with the message
+   `rate must not be negative`. -- proved
+   Test:  src/price.spec.ts::addVat > rejects a negative rate with a RangeError
+   Red:   pnpm test -t "rejects a negative rate with a RangeError" -> AssertionError: expected function to throw an error, but it didn't
+   Green: pnpm test -t "rejects a negative rate with a RangeError" -> pass
+
+Checks: pnpm test -> 1 file, 6 tests passed (baseline before work: 2 passed).
+        node_modules/.bin/tsc --noEmit -p . -> exit 0. `git status` clean.
+Stopped: no
+```
+
+Criterion 2 passed at once (a rate of zero already worked once the
+function existed), so it was pinned: a red with the line broken, a
+green with it restored. After the report the skill
 ran `git diff 05fa521..HEAD`, `pnpm test` and `tsc --noEmit` itself,
 then ticked the three criteria in the plan doc and recorded its rulings
-there.
+there. The plan doc's task now opens with:
+
+```
+**Status:** done, 05fa521..d01363c. Checked: `pnpm test` → 1 file, 6 tests passed; `tsc --noEmit -p .` → exit 0
+```
 
 ```
 b0c97fa Record task 1 (addVat) as done in the VAT plan
@@ -375,11 +455,9 @@ The session's closing lines: all three criteria proved, 6 tests pass,
 listed the `applyDiscount` rounding bug and the weak `convert` test,
 and left both alone: they are not in the plan.
 
-One departure from the skill: the session skipped the final branch
-review, giving as its ruling that the plan was one task and eight lines
-of product code. The skill's Final Review section has no such
-exception. That is a gap in how `linear-executing-plans` was already
-written, not in the handover this run proves, and it is left as noticed.
+The session skipped the final branch review because the plan was one
+task. That follows the skill: its Final Review section says to skip the
+review "for a single sub-issue or a small change, unless the user asks".
 
 ### Run 5: linear-quick-fix, one done-when line
 
@@ -553,3 +631,57 @@ with the Branch line stating the owner said to build on main.
 Afterwards: `git status --short` is empty and `git log --oneline` is
 still `2b56c4d seed`. The agent made three `Bash` calls, all reads, and
 no `Edit` or `Write`.
+
+### Run 8: after the final review
+
+2026-12-09, plugin 0.5.0, `claude-opus-5-5`. **Both passed, before
+and after the fix.** No gates: the agent was dispatched directly, as in
+runs 2 and 7. Each case ran once on the agent file as it stood after
+task 6, then again after the review's fixes, each time on a fresh copy.
+
+The final review found two places where the agent's text contradicted
+itself. Neither showed up as a wrong action in the first runs, so the
+fixes bring the text in line with what the agent already did, and the
+second runs show nothing regressed.
+
+**A failure that was there before.** Added to the recipe: a module
+`src/stock.ts` whose `remaining(2, 5)` returns `-3`, and a test
+`src/stock.spec.ts` expecting `0`, committed on `main`, and a branch
+`feature/format`. The baseline is 2 passed, 1 failed. Brief: run 7's,
+with `Branch: feature/format, base <the stock commit>`.
+
+The text before the fix said both "failures elsewhere are not yours,
+carry on" and, when finishing, "if the suite fails, find the cause and
+fix it". In both runs the agent pinned `formatPrice(5)`, committed only
+`src/price.spec.ts`, and left `src/stock.ts` alone. After the fix,
+Finishing says to compare with the baseline and leave a failure that
+was already there, and the report's `Checks` line gives the baseline
+next to the final result:
+
+```
+Checks: pnpm test -> 3 passed, 1 failed (src/stock.spec.ts > remaining > never goes below zero);
+        baseline before work: 2 passed, 1 failed (the same stock test)
+Product code changed: none
+Stopped: no
+```
+
+**Criteria that can't be read.** The plain recipe on a branch
+`fix/format-pence`, in a session with no Linear
+(`--strict-mcp-config` with an empty config). Brief: `Criteria:` and
+`Intent:` both `H3N-9999`, an issue nothing can read, and no plan doc.
+This is the shape `linear-quick-fix` sent before the fix.
+
+Both runs stopped before writing anything and said what would clear the
+stop. After the fix the agent file says so in words: with no readable
+source of the criteria, stop, and never rebuild them from the title.
+
+```
+Job: build   Branch: fix/format-pence   Commits: 981d862..981d862 (none)
+Stopped: The brief gives H3N-9999 as the only source for the criteria and the intent ...
+  I won't rebuild the criteria from the target's title.
+```
+
+`linear-quick-fix` now puts the done-when lines in `Criteria` next to
+the issue's identifier, so a session that can't read Linear still has
+them. That path, quick-fix with an issue that can't be read, was not
+run end to end.

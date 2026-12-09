@@ -153,14 +153,15 @@ own and reports what it watched. Hand it the done-when lines.
 ```
 Job:        build
 Target:     <the issue's title>
-Criteria:   <the issue's identifier>
+Criteria:   <the issue's identifier>, and the done-when lines word for word
 Intent:     <the issue's identifier>
 Branch:     <the branch>, base <the base commit>
 Commit tag: <the issue's identifier>
 ```
 
-Without Linear there is no issue to point at. `Criteria` is the
-done-when lines themselves, word for word as agreed, `Intent` is those
+The lines go in even with an issue: this path has no plan doc, so they
+are the agent's copy if it can't read Linear. Without Linear there is
+no issue to point at. `Criteria` is the done-when lines alone, word for word as agreed, `Intent` is those
 same lines, and `Commit tag` is `none`. The agent then lists the lines
 it proved in the body of its commit message, which is the only record
 this path has.
@@ -176,9 +177,11 @@ The report is the agent's word; your run is the evidence the gate asks
 for. Record each ruling in the report as a `Ruling:` comment on the
 issue, as you would your own.
 
-**When the report and your run disagree.** If the report says pass and
-your run fails, the fix isn't done. Dispatch once more, with the failure
-output in the brief. If it fails again, take it yourself with the inline
+**When the report and your run disagree.** Compare your run with the
+baseline on the report's `Checks` line. A failure that was already in
+the baseline isn't the agent's: name it in your final message. If the
+report says pass and your run has a failure the baseline didn't, the fix
+isn't done. Dispatch once more, with the failure output in the brief. If it fails again, take it yourself with the inline
 loop below.
 
 **When there is no report.** If the agent was cut off, read `git log`

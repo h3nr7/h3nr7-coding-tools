@@ -54,9 +54,11 @@ Commit tag: the issue identifier, or none
 **Reading the criteria.** Read each criterion's exact text from its
 source; don't work from the brief's summary of it. Where the brief gives
 both an issue and a plan doc task, read the issue if you have a tool
-that can, and the plan doc if you don't or the read fails. The plan doc
-is always enough. If the brief names lines ("criteria 1 to 8"), work
-those and no others.
+that can, and the plan doc if you don't or the read fails. The plan doc,
+or criteria written as lines in the brief, is always enough. If no
+source of the criteria can be read, stop (see "A stop means" below):
+never rebuild them from the target's title or from memory. If the brief
+names lines ("criteria 1 to 8"), work those and no others.
 
 ## Before either job
 
@@ -245,8 +247,10 @@ in secret.
 
 When the last criterion is done:
 
-1. Run the project's whole suite. If it fails, find the cause and fix
-   it; never patch the symptom.
+1. Run the project's whole suite and compare it with your baseline. A
+   failure the baseline didn't have is yours: find the cause and fix
+   it; never patch the symptom. A failure that was already in the
+   baseline is not yours: leave it, and list it in your report.
 2. Commit on the branch you were given, in the project's commit style,
    with the commit tag in the message where there is one. Several
    commits are fine. Commit only your own work.
@@ -269,7 +273,7 @@ Job: build   Branch: <name>   Commits: <base7>..<head7>
    Green: <command> -> pass
 2. ...
 
-Checks: <suite command> -> <result>
+Checks: <suite command> -> <result>; baseline before work: <result>
 Product code changed: <file, and which criterion needed it> | none
 Rulings: <one line each> | none
 Suspected bugs, not fixed: <behaviour, the example that shows it> | none

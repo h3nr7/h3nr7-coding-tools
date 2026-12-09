@@ -156,9 +156,12 @@ issue, as you would your own. A criterion the report calls not proved is
 handled as step 4 says. What the agent noticed and did not do goes in
 your final message.
 
-**When the report and your run disagree.** If the report says pass and
-your run fails, the task isn't done. Dispatch once more, with the
-failure output in the brief. If it fails again, take the task yourself
+**When the report and your run disagree.** Compare your run with the
+baseline on the report's `Checks` line. A failure that was already in
+the baseline isn't the agent's: name it in your final message. If the
+report says pass and your run has a failure the baseline didn't, the
+task isn't done. Dispatch once more, with the failure output in the
+brief. If it fails again, take the task yourself
 with the inline loop below.
 
 **When there is no report.** If the agent was cut off, read `git log`

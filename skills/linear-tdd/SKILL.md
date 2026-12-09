@@ -63,13 +63,20 @@ Read before your first message:
 - **The test runner.** Find the project's test command and run it once.
   If the project has no test runner, say so and stop: every line of this
   work needs a test, and choosing a runner for a project is the user's
-  decision, not this skill's.
+  decision, not this skill's. If the target's own tests already fail,
+  say so in the playback and ask what to do: fix them first (that is
+  `linear-quick-fix`), or narrow the target to code whose tests pass.
+  Don't audit a red target: the build could not tell its breakage from
+  what was there, and fixing it is work nobody has approved.
+- **Where the code is.** Note the current branch, and whether the code
+  you are reading is on the default branch as it stands. Step 6
+  branches from wherever it is.
 - **Linear**: whether it is available, and whether an issue already
   covers this. Read `references/issue.md` for both. If one does, name it
   and ask whether this is that work.
 
-**Gate:** you know which code is meant, the suite runs, and you know
-whether Linear is there.
+**Gate:** you know which code is meant, the suite runs with the target's
+own tests passing, and you know whether Linear is there.
 
 ## 2. Play back, then ask
 
@@ -153,14 +160,23 @@ carries the record either way.
 
 ## 6. Branch
 
+The branch starts from the code you audited. If that code is on the
+default branch as it stands, start from the default branch. If it is
+only on the current branch (the user asked for tests for work they have
+not merged), start from the current branch's HEAD, or build on the
+current branch itself if the user says so. Never build on the default
+branch itself.
+
 Ask in a dialog where to build it:
 
 - **A worktree** (recommended when the current checkout has other work
-  in it). Call `EnterWorktree` with `name` set to the issue's
-  `gitBranchName`, or to `tests/<topic>` where there is no issue.
-- **Here.** `git switch -c <that name>` from the default branch, after
-  fetching it. If the working tree has uncommitted changes that aren't
-  yours, stop and ask.
+  in it, and offered only when the audited code is on the default
+  branch, since a new worktree may start from there). Call
+  `EnterWorktree` with `name` set to the issue's `gitBranchName`, or to
+  `tests/<topic>` where there is no issue.
+- **Here.** `git switch -c <that name>` from the starting point above,
+  after fetching the default branch where that is the start. If the
+  working tree has uncommitted changes that aren't yours, stop and ask.
 
 If the project's instructions name branches differently, follow them.
 Load `EnterWorktree` first if it is a deferred tool. Without it, offer
@@ -257,9 +273,11 @@ output. The report is the agent's word; your run is the evidence.
 Then run the project's full checks: the whole test suite, and whatever
 else its instructions require before work is called done.
 
-**When the report and your run disagree.** If the report says pass and
-your run fails, it isn't done. Dispatch once more, with the failure
-output in the brief. If that fails too, follow the agent file yourself
+**When the report and your run disagree.** Compare your run with the
+baseline on the report's `Checks` line. A failure that was already in
+the baseline isn't the agent's: name it in your final message. If the
+report says pass and your run has a failure the baseline didn't, it
+isn't done. Dispatch once more, with the failure output in the brief. If that fails too, follow the agent file yourself
 (see "If the agent can't be dispatched").
 
 **When there is no report.** If the agent was cut off, read `git log`
@@ -268,10 +286,12 @@ criteria that have no evidence, and say in the brief that the tree may
 hold an interrupted change.
 
 **When the agent reports a stop.** Don't do its work yourself to get
-past it. Clear what the stop names, then dispatch again: a tree with
-changes that aren't yours, the wrong branch, or tests of the target
-that were already failing, which is a cause to find before any test is
-added.
+past it. A tree with changes that aren't yours, or the wrong branch:
+put it right, then dispatch again. Tests of the target already failing:
+step 1 found them passing, so something changed since. Don't change
+product code or existing tests to clear it, because nobody approved
+that. Record the criteria as not proved, with the failing tests named,
+and say so in your final message.
 
 **Four things stop you, and only these:**
 
