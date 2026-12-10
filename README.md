@@ -39,18 +39,18 @@ It can also be called directly, as
 `@agent-h3nr7-coding-tools:tdd-builder`, with a brief in the form
 `agents/tdd-builder.md` gives.
 
+Its rules come from PractiTest's
+[guide to test-driven development](https://www.practitest.com/resource-center/blog/tdd-guide/):
+no code without a failing test, one small specific test per behaviour,
+no duplicate tests, and error cases written on purpose. How each
+behaviour was proved is recorded in `docs/proofs/tdd-proof/`.
+
 `linear-code-review` dispatches `code-reviewer` three times in one
 message, one per axis, and sorts what comes back: the agent only
 reports, and the skill decides what is fixed, offered or recorded. It
 cannot start agents of its own. Where agents don't load, the skill
 reviews the axes itself and says it was a self-review. How each
 behaviour was proved is recorded in `docs/proofs/code-review-proof/`.
-
-Its rules come from PractiTest's
-[guide to test-driven development](https://www.practitest.com/resource-center/blog/tdd-guide/):
-no code without a failing test, one small specific test per behaviour,
-no duplicate tests, and error cases written on purpose. How each
-behaviour was proved is recorded in `docs/proofs/tdd-proof/`.
 
 ## Reference components
 
@@ -95,6 +95,87 @@ claude plugin install h3nr7-coding-tools@h3nr7-coding-tools
 ```
 
 Linear needs its connector or MCP server set up in Claude Code.
+
+## How to use
+
+### The skills
+
+Ask in plain words and Claude picks the skill from what you asked for,
+or name one with its slash command. Each skill is
+`/h3nr7-coding-tools:<skill>`, followed by what you want.
+
+| To | Say | Or run |
+|---|---|---|
+| Design something new | "I want to add a CSV export to the reports page" | `/h3nr7-coding-tools:linear-brainstorming add a CSV export` |
+| Plan an approved design | "plan the CSV export design" | `/h3nr7-coding-tools:linear-writing-plans docs/plans/<date>-csv-export-design.md` |
+| Build a plan | "build ABC-52", "carry on with the plan" | `/h3nr7-coding-tools:linear-executing-plans ABC-52` |
+| Fix something small | "quick fix: the date shows in UTC" | `/h3nr7-coding-tools:linear-quick-fix the date shows in UTC` |
+| Add missing tests | "the parser has no tests, add them" | `/h3nr7-coding-tools:linear-tdd src/parser` |
+| Review code | "review this branch", "review since main" | `/h3nr7-coding-tools:linear-code-review` |
+| Copy a component in | "add the flock" | `/h3nr7-coding-tools:h3nr7-components flock` |
+
+A larger piece of work runs through three skills in order:
+`linear-brainstorming` writes the design, `linear-writing-plans` turns
+it into a plan and Linear issues, and `linear-executing-plans` builds it
+and ends with a review. Once you approve the design, brainstorming hands
+straight to the plan; the plan stops once the issues exist, and the
+build starts when you ask for it.
+
+**Reviews.** `linear-code-review` reviews the checked-out branch, with
+its uncommitted edits, from where it left the default branch. Name
+another local branch to review it by ref instead (it gets a review and a
+record, but no fixes), or a base to review from ("review since
+a1b2c3d", "review since main"). The spec comes from the issue
+identifiers in the commits or branch name, or from a plan you point it
+at. Its correctness check is shallow (run the checks, flag plain bugs)
+unless you ask for full correctness ("full review", "check security and
+whether the tests prove the criteria"). Straightforward findings are
+fixed straight away, bigger ones are offered in a dialog, and a U-turn
+on the plan is only recorded: in Linear, or in a review doc without it.
+
+### The agents
+
+You don't need to call the agents: the skills dispatch them with a brief
+and keep the record. Call one directly only when you want its report
+without the skill around it. Mention it with `@`, followed by a brief in
+the form its file gives:
+
+```text
+@agent-h3nr7-coding-tools:tdd-builder
+Job:        build
+Target:     the price formatter
+Criteria:   docs/plans/2026-12-01-prices-plan.md, task 2
+Intent:     docs/plans/2026-12-01-prices-design.md
+Branch:     feature/prices, base a1b2c3d
+Commit tag: ABC-52
+```
+
+`Job: audit` with a `Target` of files or a module reports what is
+untested or weakly tested, and writes nothing. The full brief is in
+[agents/tdd-builder.md](agents/tdd-builder.md).
+
+```text
+@agent-h3nr7-coding-tools:code-reviewer
+Axis:        correctness
+Depth:       full
+Base:        main
+Head:        feature/prices
+Worktree:    yes
+Spec:        docs/plans/2026-12-01-prices-plan.md
+Standards:   CLAUDE.md
+Built here:  a1b2c3d..HEAD
+Rulings:     none
+```
+
+A direct `code-reviewer` covers one axis (`standards`, `spec` or
+`correctness`) and only reports: nothing is sorted, fixed or recorded.
+For the whole review, use `linear-code-review`. The full brief is in
+[agents/code-reviewer.md](agents/code-reviewer.md).
+
+Both agents run in their own context, so their reading stays out of the
+conversation. A sub-agent can't start another, so `tdd-builder` and
+`code-reviewer` never call each other: the skill that dispatched them
+passes work between them.
 
 ## Licence and credits
 
