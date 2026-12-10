@@ -2,8 +2,13 @@
 
 Claude Code skills for designing and planning software work, with the
 work tracked in Linear, and for quick fixes that need a ticket but not a
-design. It also carries reference components, source folders any h3nr7
-project can copy in, and a skill that does the copying.
+design. A sub-agent, `tdd-builder`, does the building test first, and a
+skill points it at existing code whose tests have gaps. A review skill
+checks a branch against the repo's standards and the plan with
+read-only `code-reviewer` sub-agents, so the reading stays out of the
+conversation. It also carries
+reference components, source folders any h3nr7 project can copy in, and
+a skill that does the copying.
 
 ## Skills
 
@@ -11,9 +16,41 @@ project can copy in, and a skill that does the copying.
 |---|---|
 | `linear-brainstorming` | Before any coding or design work: explores the project, asks clarifying questions one at a time in a dialog, confirms what is being built, proposes two or three approaches to pick from, walks through the design section by section, then writes the approved design doc in `docs/plans/`. Sizes the work as a small change, a feature or a large story. Reads Linear, never writes it. |
 | `linear-writing-plans` | Turns the approved design into a plan of tasks with acceptance criteria in `docs/plans/`, then, after a yes, creates the work in Linear. Never starts implementing. |
-| `linear-executing-plans` | Builds the plan task by task, test first, committing per task. Keeps Linear current: issues move backlog → to do → in progress → done, criteria are ticked off, and each task gets a comment with its commits and any decision made. Ends with a fresh review of the branch, and asks before merging or pushing. |
-| `linear-quick-fix` | For a fix with one obvious way to do it: explores, asks one to three questions in a dialog, files one Linear issue that carries the plan and its done-when list, asks worktree or branch (named from the issue) and then go, and builds straight through, test first, to a Done issue. Asks before merging or pushing. No docs; new issues only; anything bigger goes to `linear-brainstorming`. |
+| `linear-executing-plans` | Builds the plan task by task, handing each task to the `tdd-builder` agent to build test first, and committing per task. Keeps Linear current: issues move backlog → to do → in progress → done, criteria are ticked off, and each task gets a comment with its commits and any decision made. Ends with one review of the branch by `linear-code-review`, with full correctness, and asks before merging or pushing. |
+| `linear-quick-fix` | For a fix with one obvious way to do it: explores, asks one to three questions in a dialog, files one Linear issue that carries the plan and its done-when list, asks worktree or branch (named from the issue) and then go, and builds straight through, test first by way of the `tdd-builder` agent, to a Done issue. Asks before merging or pushing. No docs; new issues only; anything bigger goes to `linear-brainstorming`. |
+| `linear-tdd` | For existing code with no tests, missing cases or a weak suite: has the `tdd-builder` agent audit it, shows the list of gaps for approval, writes the approved list to a tests plan doc in `docs/plans/`, files one Linear issue for it on a yes, then has the agent prove each line test first and closes the record. Product code changes only where the intended behaviour is written down. Asks before merging or pushing. |
+| `linear-code-review` | Reviews a branch, a feature or the changes since a commit along two axes: Standards (the repo's own rules, then a baseline of code smells) and Spec (what the issue or plan asked for), with a correctness check that is shallow by default and full when asked. Three `code-reviewer` agents read in parallel. Straightforward findings are fixed test first by `tdd-builder`; a smell, code nobody asked for or a complex fix that reaches beyond the feature is offered in a dialog; a U-turn on the plan is only recorded. Leaves a record: a Linear comment and a backlog issue per recorded finding, or a review doc in `docs/plans/`. Never pushes. |
 | `h3nr7-components` | Pulls a reference component from this plugin into the project: lists the references by reading their READMEs, asks in a dialog where the copy goes and never guesses, copies the folder in with its specs and README, adds only the dependencies the project is missing with the project's own package manager, prints what to wire, and records what was copied and from which plugin version. |
+
+## Agents
+
+| Agent | What it does |
+|---|---|
+| `tdd-builder` | Proves behaviour with tests, test first: red, green, refactor. It has two jobs. **Audit** reads code and its tests and reports what is untested or weakly tested, and writes nothing. **Build** takes acceptance criteria one at a time: a failing test, the least code that passes, a tidy, then a commit and a report of what it watched fail and pass. Behaviour that already works is pinned: it breaks the code to see the test fail, then restores it. |
+| `code-reviewer` | Reviews one axis of a diff (standards, spec or correctness) and reports findings, each with a file, a line and labels for type, size, reach and whether it fits or reverses the plan. Read-only: it edits nothing, commits nothing and never switches branch; it runs the checks in the working tree when the reviewed branch is checked out, and otherwise in a temporary worktree outside the repo. |
+
+`linear-executing-plans`, `linear-quick-fix`, `linear-tdd` and
+`linear-code-review` dispatch `tdd-builder` with a brief and keep the
+record themselves. The agent never asks the user anything, never writes
+to Linear, and never pushes or merges. Where agents don't load, the
+skills run the same loop inline.
+
+It can also be called directly, as
+`@agent-h3nr7-coding-tools:tdd-builder`, with a brief in the form
+`agents/tdd-builder.md` gives.
+
+`linear-code-review` dispatches `code-reviewer` three times in one
+message, one per axis, and sorts what comes back: the agent only
+reports, and the skill decides what is fixed, offered or recorded. It
+cannot start agents of its own. Where agents don't load, the skill
+reviews the axes itself and says it was a self-review. How each
+behaviour was proved is recorded in `docs/proofs/code-review-proof/`.
+
+Its rules come from PractiTest's
+[guide to test-driven development](https://www.practitest.com/resource-center/blog/tdd-guide/):
+no code without a failing test, one small specific test per behaviour,
+no duplicate tests, and error cases written on purpose. How each
+behaviour was proved is recorded in `docs/proofs/tdd-proof/`.
 
 ## Reference components
 
@@ -36,9 +73,11 @@ from h3nr7) and the one it was proved on (0.187).
 | Size | Docs | Linear |
 |---|---|---|
 | A quick fix | none | one issue carrying the plan and its done-when list |
+| Test gaps | a tests plan doc holding the approved list | one issue with the list as its acceptance criteria, if wanted |
 | A small change | a short design, a one-task plan | one issue with acceptance criteria |
 | A feature | a design and a plan | an issue for the feature, a sub-issue per task |
 | A large story | a story design, then a design and plan per feature | a project, an issue per feature, sub-issues as each feature is planned |
+| A review | a review doc in `docs/plans/`, when there is no Linear | a comment on the issue, and a backlog issue per recorded finding |
 
 A feature can go into any Linear project, or none. Nothing is written to
 Linear until the plan is approved and the tree of issues has been shown.
@@ -65,3 +104,13 @@ The skills are adapted from `brainstorming`, `writing-plans` and
 `executing-plans` in
 [obra/superpowers](https://github.com/obra/superpowers) (MIT). See
 [NOTICE.md](NOTICE.md).
+
+The `linear-code-review` skill and the `code-reviewer` agent are
+adapted from the `code-review` skill in
+[mattpocock/skills](https://github.com/mattpocock/skills) (MIT): its two
+axes, Standards and Spec, and its baseline of code smells. See
+[NOTICE.md](NOTICE.md).
+
+The `tdd-builder` agent's rules are drawn from Randall W. Rice's
+[TDD guide](https://www.practitest.com/resource-center/blog/tdd-guide/)
+on the PractiTest blog. The wording is this project's own.

@@ -58,6 +58,9 @@ sub-issue. From any one, find the others: an issue's agent notes give
 the plan's path, and the plan gives each task's issue. Read the plan in
 full once, and the design it names: conflicts inside the plan resolve
 against the design.
+A plan whose `Design:` line says `none (from an audit)` has no design to
+read: the plan is the authority, and each criterion names its own intent
+source.
 
 - **A feature issue or a plan:** work every task that isn't done, in
   order.
@@ -115,8 +118,71 @@ Note the current commit as the task's base.
 
 ### 2. Build it, test first
 
-Each acceptance criterion needs evidence, and a test is the best kind.
-For each criterion a test can prove:
+Each acceptance criterion needs evidence, and a test that was seen to
+fail and then pass is the best kind. The loop that produces it belongs
+to the `tdd-builder` agent, which runs it in a context of its own and
+reports what it watched. Hand it the task.
+
+**Dispatch** the agent `h3nr7-coding-tools:tdd-builder` with this brief.
+Give identifiers and paths, not pasted text: the agent reads the
+criteria from their source.
+
+```
+Job:        build
+Target:     <the task's title>
+Criteria:   <the sub-issue's identifier>; <the plan doc's path>, task <N>
+Intent:     <the design doc's path>
+Branch:     <the branch>, base <the task's base commit>
+Commit tag: <the sub-issue's identifier, or none>
+```
+
+Without Linear, `Criteria` is the plan doc task alone and there is no
+commit tag. If the user said to build on the default branch, say so on
+the `Branch` line: "the owner said to build here". The agent refuses the
+default branch otherwise. The tree must be clean when you dispatch, so
+commit anything of your own first. One task per dispatch, and one
+dispatch at a time.
+
+**Read the report.** For each criterion it says `proved`, `pinned` (the
+behaviour already existed, and the agent broke the code to watch the
+test fail) or `not proved`, with the test, the failure it saw and the
+pass. Then run the checks the report names yourself and read the output.
+The report is the agent's word. The failure it watched and the pass you
+ran are together what the completion contract means by a test seen to
+fail and then pass.
+
+Record each ruling in the report as a `Ruling:` comment on the task's
+issue, as you would your own. A criterion the report calls not proved is
+handled as step 4 says. What the agent noticed and did not do goes in
+your final message.
+
+**When the report and your run disagree.** Compare your run with the
+baseline on the report's `Checks` line. A failure that was already in
+the baseline isn't the agent's: name it in your final message. If the
+report says pass and your run has a failure the baseline didn't, the
+task isn't done. Dispatch once more, with the failure output in the
+brief. If it fails again, take the task yourself
+with the inline loop below.
+
+**When there is no report.** If the agent was cut off, read `git log`
+and `git status` to see how far it got. Dispatch once more for the
+criteria that have no evidence, and say in the brief that the tree may
+hold an interrupted change.
+
+**When the agent reports a stop.** Don't run the loop inline to get past
+it. A stop is not a failure to dispatch. Clear what it names, or record
+it:
+
+- No test runner, for a criterion that needs a test: that criterion
+  can't be proved here. Step 4 says what to do with it.
+- The target's own tests are already red: something that should pass is
+  failing. Find the cause, then dispatch again.
+- The default branch, or a tree with changes that aren't yours: put it
+  right, as Setup says, then dispatch again.
+
+**If the agent can't be dispatched** (no subagent tool, or no agent by
+that name), run the loop yourself and say in your final message that the
+agent was not used. For each criterion a test can prove:
 
 1. Write the test.
 2. Run it and watch it fail, for the reason you expect. A test that
@@ -126,19 +192,16 @@ For each criterion a test can prove:
 
 A criterion a test can't reasonably prove (a build that passes, a page
 that renders, a script's output) is proved by running the command it
-names and reading the output.
+names and reading the output. Follow the project's own conventions, stay
+inside the task, and commit when the task's work is done, with the
+issue's identifier in the message. This is the short form:
+`agents/tdd-builder.md` in this plugin is the full statement of the
+loop.
 
-When something fails that should pass, find the cause. Never patch the
-symptom to make the output match, and never weaken a test or a criterion
-to get past it: if the criterion is wrong, that is a ruling, recorded.
-
-Follow the project's own conventions for tests, structure and style, and
-stay inside the task. Something worth fixing that the task doesn't cover
-goes in your final message, not in this diff.
-
-Commit when the task's work is done, with the issue's identifier in the
-message, in the project's commit style. Several commits for one task is
-fine.
+Either way, when something fails that should pass, find the cause. Never
+patch the symptom to make the output match, and never weaken a test or a
+criterion to get past it: if the criterion is wrong, that is a ruling,
+recorded.
 
 ### 3. The completion contract
 
@@ -188,30 +251,36 @@ When the last task is recorded, the whole branch gets one review from
 someone who hasn't seen it built. Skip this for a single sub-issue or a
 small change, unless the user asks.
 
-**With a subagent tool:** dispatch a fresh reviewer with
-`references/reviewer-prompt.md`, giving it the plan and design paths, the
-branch's base and head commits, and your rulings. Use the most capable
-model available: this is the one fresh pair of eyes the run gets. Don't
-replace it with your own read of the diff: same author, same blind spots.
+**Invoke `linear-code-review`** with:
 
-**Without one:** do that review yourself as a separate pass, and say in
-your final message that it was a self-review, which is weaker.
+- **Depth:** `full`: bugs, security, data loss, and whether each test
+  proves its criterion, on top of the Standards and Spec axes.
+- **Spec:** the plan and design paths, and the feature issue as the spec
+  issue.
+- **Built here:** the feature's commit range, from the base the first
+  task started on to HEAD.
+- **Rulings:** every ruling you made, one line each.
 
-Sort the findings before acting on any. The reviewer's severity labels
-are advice. Grade each by what a person using the software gets if it
-ships, not by whether the design happens to mention the input that
-triggers it.
+Don't replace the review with your own read of the diff: same author,
+same blind spots. If `linear-code-review` says it was a self-review
+(no sub-agent tool), say so in your final message too.
 
-- **Critical and important:** fix them, in one pass. Each fix starts with
-  a test that reproduces the finding and fails, then passes; then the
-  whole suite runs green. Commit, and comment on the issue of the task
-  the fix belongs to.
-- **Minor:** don't fix. List them in your final message as deferred, for
-  the user to decide. Every minor you fix is a change nobody asked for.
-- **A finding you decide not to fix** is a ruling, recorded on the
-  feature issue with its reason.
-- **What the reviewer set aside** as outside the plan: rule on each line
-  the same way. Nothing is dropped silently.
+`linear-code-review` sorts, fixes, offers and records by its own rules
+(its steps 5 to 8), and they replace any sorting of your own. Two things
+are yours:
+
+- **For each fix it commits**, comment on the issue of the task the fix
+  belongs to, naming the commit.
+- **Its offer dialog** comes at the end of this step, before Finish.
+  Don't fix an offer nobody ticked.
+
+A label you are sure is wrong goes by its rule (step 5): one retry of
+the reviewer, then a ruling beside the finding in the record. Record
+that ruling on the feature issue too, with its reason.
+
+It hands back the summary, the offers declined or still open, the
+findings recorded (with their issues or the review doc), and where the
+record is, for your final message.
 
 There is no second review and no second fix pass.
 
@@ -237,7 +306,8 @@ state it is in, then give these lists, each complete:
 
 - **Rulings I made**, in order, each with what it costs if wrong
 - **Not proved**: criteria left unticked, and what each needs
-- **Deferred minors** from the review
+- **From the review**: offers declined or left open, and findings
+  recorded, each with its issue or the review doc
 - **Noticed but not done**: things outside the plan worth an issue
 
 Then ask what to do with the branch, through the question dialog
@@ -250,8 +320,10 @@ choice is theirs:
 
 For a pull request, follow the repo's template and conventions, name the
 feature issue in it so Linear links the two, and report the link. Don't
-create follow-up issues for the deferred minors or the things you noticed
-unless they ask.
+create follow-up issues for declined offers or the things you noticed
+unless they ask. The review's record-only findings and stopped fixes
+are the exception: `linear-code-review` files those itself, as the owner
+decided.
 
 ## Statuses
 
@@ -276,7 +348,10 @@ already in progress or done when the run starts is left where it is.
 
 The project's instructions override this table. Touch only the feature
 issue and its sub-issues. Don't change assignee, labels, priority or
-anything else on them, and don't cancel or delete an issue.
+anything else on them, and don't cancel or delete an issue. The one
+exception is the final review: `linear-code-review` may create backlog
+issues for its record-only findings and stopped fixes, related to the
+feature issue.
 
 ## Without Linear
 
@@ -294,6 +369,10 @@ Everything above still applies, with these swaps:
   `**Status:** done, <base7>..<head7>. Checked: <command> → <result>`
 - **Rulings:** a `**Ruling:**` line under the task they belong to.
 - Commit the plan doc's changes with the task's work.
+- **The final review's record** is the review doc
+  (`docs/plans/YYYY-MM-DD-<topic>-review.md`) that `linear-code-review`
+  writes, and the plan doc's header gains a line under `Linear:` that
+  links it: `Review: [<file>](./<file>)`.
 
 ## Thoughts that mean stop and check
 
@@ -301,12 +380,14 @@ Everything above still applies, with these swaps:
 |---------|---------|
 | "I remember what this task says" | You remember a summary. The issue has the exact values, and maybe a ruling. Read it. |
 | "The code is obviously right, no need to watch the test fail" | A test you never saw fail proves nothing. It is one run. |
+| "The agent's report says it passed, that's enough" | The report is its word. Run the checks it names and read the output. |
+| "The agent stopped, so I'll do it inline" | A stop is not a failure to dispatch. Clear it or record it. |
 | "I'll run the suite once at the end" | Per-task runs are how you learn which task broke it. |
 | "The plan is wrong here, I'll just do the right thing" | Do the right thing and record the ruling. Unrecorded is secret. |
 | "I'll update Linear after a few tasks" | The session can end before then. Record with the commit. |
 | "Let me check in before the next task" | Only the four stops stop you. |
 | "This criterion can't be tested here, I'll tick it anyway" | Leave it unticked and say what it needs. A false tick is worse than an open one. |
-| "I read my own diff carefully, the reviewer is redundant" | Same author, same blind spots. |
-| "The reviewer said minor, so it's minor" | Grade what the person gets, then decide. |
-| "I'll fix the minors while I'm in there" | Nobody asked. List them. |
+| "I read my own diff carefully, the review is redundant" | Same author, same blind spots. |
+| "That offer is small, I'll sort it as fix now" | The kinds come from the review's rules. Overrule one only as a recorded ruling. |
+| "I'll fix the offers while I'm in there" | Only the ones the user ticked. List the rest. |
 | "It's all done, I'll push and open the PR" | That's a stop. Ask. |

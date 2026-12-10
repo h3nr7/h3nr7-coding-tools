@@ -1,7 +1,7 @@
 {
   "name": "h3nr7-coding-tools",
-  "description": "Design, plan and build software work with Linear: a design doc and plan in docs/plans/, a feature as an issue, each task a sub-issue with acceptance criteria, kept current as the work is built; or a quick fix as one issue carrying its plan, built straight through. Also reference components, such as the WebGPU canvas and the flock, that the h3nr7-components skill copies into a project.",
-  "version": "0.4.0",
+  "description": "Design, plan, build and review software work with Linear: a design doc and plan in docs/plans/, a feature as an issue, each task a sub-issue with acceptance criteria, kept current as the work is built; or a quick fix as one issue carrying its plan, built straight through. A test-first sub-agent, tdd-builder, does the building, and the linear-tdd skill points it at existing code with missing or weak tests. The linear-code-review skill reviews a branch against the repo's standards and the plan with three read-only code-reviewer sub-agents, fixes the straightforward findings test first, offers the rest, and records what it found in Linear or a review doc. Also reference components, such as the WebGPU canvas and the flock, that the h3nr7-components skill copies into a project.",
+  "version": "0.6.0",
   "author": {
     "name": "h3nr7"
   },
@@ -14,6 +14,9 @@
     "design",
     "planning",
     "quick-fix",
+    "tdd",
+    "code-review",
+    "agents",
     "references",
     "webgpu",
     "flock"
