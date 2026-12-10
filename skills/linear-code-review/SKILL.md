@@ -322,31 +322,22 @@ the offers as `offered, open`.
 ## 8. Record
 
 Write the record once, after the fixes and the offers are settled, so
-it shows what happened. `references/record.md` has the formats.
+it shows what happened. Which record:
 
 - **With Linear and a spec issue:** one comment on the spec issue, and
   one backlog issue for each record-only finding and each fix that
-  stopped, related to the spec issue, in its project. A spec issue that
-  is already done gets the comment and stays done.
-- **Without Linear, or with no spec issue:** the review doc,
-  `docs/plans/YYYY-MM-DD-<topic>-review.md`. The topic is the plan
-  pair's, or else the branch name. A second review of the same branch
-  adds a dated section to the same file. With Linear but no spec issue,
-  offer to file the record-only findings as issues, and ask which
-  project.
-
-Commit the review doc as the last commit on the reviewed branch, with
-the message `review: record`, so it never dirties the tree for a later
-fix. Commit only the record, whatever else is staged:
-`git add -- <doc> && git commit --only -m "review: record" -- <doc>`
-(add the plan doc to both lists when its `Review:` line changed). On the
-default branch, or a branch that isn't checked out, leave it uncommitted
-and say so.
+  stopped, related to the spec issue.
+- **Without Linear, or with no spec issue:** the review doc in
+  `docs/plans/`, committed as `review: record`. With Linear but no spec
+  issue, also offer to file the record-only findings as issues.
 
 A review with no findings still leaves a record that says so.
 
-**If a Linear write fails** partway, stop writing to Linear, write the
-review doc instead, and say what did reach Linear.
+`references/record.md` is the whole rule from here: the formats, the
+outcomes, the doc's name, committing it (only the record, never on the
+default branch or a branch that isn't checked out), a spec issue that is
+already done, and what to do when a Linear write fails. Read it before
+writing anything.
 
 ## How to ask
 

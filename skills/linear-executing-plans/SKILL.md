@@ -261,37 +261,26 @@ small change, unless the user asks.
   task started on to HEAD.
 - **Rulings:** every ruling you made, one line each.
 
-Its reviewers are sub-agents, so the reading stays out of this session;
-let them use the most capable model available: this is the one fresh
-pair of eyes the run gets. Don't replace the review with your own read
-of the diff: same author, same blind spots. Without a sub-agent tool,
-`linear-code-review` reviews the axes itself and says it was a
-self-review, which is weaker; say so in your final message too.
+Don't replace the review with your own read of the diff: same author,
+same blind spots. If `linear-code-review` says it was a self-review
+(no sub-agent tool), say so in your final message too.
 
-`linear-code-review` sorts each finding into one of three kinds, and its
-rules replace any sorting of your own:
+`linear-code-review` sorts, fixes, offers and records by its own rules
+(its steps 5 to 8), and they replace any sorting of your own. Two things
+are yours:
 
-- **Fix now:** straightforward, or inside what this feature built. It
-  fixes them test first and commits with `review` in the message. Then
-  comment on the issue of the task each fix belongs to, naming the
-  commit.
-- **Offer:** a smell, code nobody asked for, or a complex fix that
-  reaches beyond the feature. It asks the user, in one dialog at the end
-  of this step, which to fix, before you go on to Finish. Don't fix an
-  offer nobody ticked.
-- **Record only:** a U-turn on the plan, or something too big for a
-  review. It files a backlog issue for each, related to the feature
-  issue, or lists it in the review doc without Linear.
+- **For each fix it commits**, comment on the issue of the task the fix
+  belongs to, naming the commit.
+- **Its offer dialog** comes at the end of this step, before Finish.
+  Don't fix an offer nobody ticked.
 
-A label you are sure is wrong goes by `linear-code-review`'s rule for
-it (step 5): one retry of the reviewer, then a ruling beside the finding
-in the record, which you also record on the feature issue with its
-reason. What a reviewer declined to judge as outside the plan: rule on each line
-the same way. Nothing is dropped silently.
+A label you are sure is wrong goes by its rule (step 5): one retry of
+the reviewer, then a ruling beside the finding in the record. Record
+that ruling on the feature issue too, with its reason.
 
-`linear-code-review` writes the review's record (a comment on the
-feature issue, or the review doc) and hands back what was declined, what
-is open and what was recorded, for your final message.
+It hands back the summary, the offers declined or still open, the
+findings recorded (with their issues or the review doc), and where the
+record is, for your final message.
 
 There is no second review and no second fix pass.
 
