@@ -21,6 +21,7 @@ a skill that does the copying.
 | `linear-tdd` | For existing code with no tests, missing cases or a weak suite: has the `tdd-builder` agent audit it, shows the list of gaps for approval, writes the approved list to a tests plan doc in `docs/plans/`, files one Linear issue for it on a yes, then has the agent prove each line test first and closes the record. Product code changes only where the intended behaviour is written down. Asks before merging or pushing. |
 | `linear-code-review` | Reviews a branch, a feature or the changes since a commit along two axes: Standards (the repo's own rules, then a baseline of code smells) and Spec (what the issue or plan asked for), with a correctness check that is shallow by default and full when asked. Three `code-reviewer` agents read in parallel. Straightforward findings are fixed test first by `tdd-builder`; a smell, code nobody asked for or a complex fix that reaches beyond the feature is offered in a dialog; a U-turn on the plan is only recorded. Leaves a record: a Linear comment and a backlog issue per recorded finding, or a review doc in `docs/plans/`. Never pushes. |
 | `h3nr7-components` | Pulls a reference component from this plugin into the project: lists the references by reading their READMEs, asks in a dialog where the copy goes and never guesses, copies the folder in with its specs and README, adds only the dependencies the project is missing with the project's own package manager, prints what to wire, and records what was copied and from which plugin version. |
+| `in-your-own-words` | Has Claude restate, in its own words, what it thinks your goals are and what problem you're trying to solve, so you can correct a misreading before work starts. Runs only when you type its slash command; Claude never starts it by itself. |
 
 ## Agents
 
@@ -102,7 +103,8 @@ Linear needs its connector or MCP server set up in Claude Code.
 
 Ask in plain words and Claude picks the skill from what you asked for,
 or name one with its slash command. Each skill is
-`/h3nr7-coding-tools:<skill>`, followed by what you want.
+`/h3nr7-coding-tools:<skill>`, followed by what you want. The exception
+is `in-your-own-words`, which only runs from its slash command.
 
 | To | Say | Or run |
 |---|---|---|
@@ -113,6 +115,7 @@ or name one with its slash command. Each skill is
 | Add missing tests | "the parser has no tests, add them" | `/h3nr7-coding-tools:linear-tdd src/parser` |
 | Review code | "review this branch", "review since main" | `/h3nr7-coding-tools:linear-code-review` |
 | Copy a component in | "add the flock" | `/h3nr7-coding-tools:h3nr7-components flock` |
+| Check Claude has understood you | (slash command only) | `/h3nr7-coding-tools:in-your-own-words` |
 
 A larger piece of work runs through three skills in order:
 `linear-brainstorming` writes the design, `linear-writing-plans` turns
