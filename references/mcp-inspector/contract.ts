@@ -172,7 +172,7 @@ export async function checkContract(
   const count = (s: CheckStatus) => lines.filter((l) => l.status === s).length;
   const failed = count("fail");
   return {
-    server: info ? `${info.name} ${info.version}` : "unknown server",
+    server: info ? [info.name, info.version].filter(Boolean).join(" ") : "unknown server",
     lines,
     passed: count("pass"),
     failed,
