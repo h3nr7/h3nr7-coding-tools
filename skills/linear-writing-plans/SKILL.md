@@ -71,13 +71,17 @@ own. When drawing the boundaries:
 - A small change is one task. Don't invent more.
 
 **An MCP server in the design.** If the design builds or changes an MCP
-server, or the project depends on `@modelcontextprotocol/sdk`, decide
+server, or the project depends on an MCP server library
+(`@modelcontextprotocol/sdk`, Python's `mcp`, a Go or Rust SDK), decide
 how the server is tested before drawing the tasks.
 
-- **Covered:** a Node/TypeScript project whose server runs over stdio.
-  If the server only runs over HTTP, or the project isn't Node, say in
-  one line that the plugin's MCP inspector doesn't cover it, and ask
-  nothing more about it.
+- **Covered:** a server in any language that runs over stdio. The
+  inspector kit is always TypeScript on Node: in a Node project it is
+  copied beside the code; in any other it lives in its own
+  `tools/mcp-inspector/` folder with its own `package.json` (the kit
+  README's "In a project that isn't Node"). If the server only runs
+  over HTTP, say in one line that the plugin's MCP inspector doesn't
+  cover it, and ask nothing more about it.
 - **Ask the modes** in one multi-select dialog, all three options
   unticked:
   - *By hand:* `mcp-inspect` commands in the plan's testing notes, for
@@ -96,13 +100,19 @@ how the server is tested before drawing the tasks.
   `callable` list, and the kit's path.
 - **The tasks it adds:**
   - First, folded into the first task that touches the server: copy
-    `references/mcp-inspector` in (the `h3nr7-components` steps) and
-    write `mcp-inspect.json` with the server's start command and the
-    `callable` list. Criterion: `npx tsx <kit>/cli.ts list` exits 0 and
-    shows the server's tools.
+    `references/mcp-inspector` in (in a Node project, the
+    `h3nr7-components` steps; in any other, into `tools/mcp-inspector/`
+    with its own `package.json`, installed there) and write
+    `mcp-inspect.json` at the root with the server's start command and
+    the `callable` list. Criterion: `mcp-inspect list` exits 0 and shows
+    the server's tools.
+  - Write every command in the project's form: `npx tsx <kit>/cli.ts
+    <command>` in a Node project,
+    `pnpm --silent --dir tools/mcp-inspector inspect <command>` in any
+    other. Below, `mcp-inspect` stands for it.
   - *Claude's checks:* in each task that adds or changes a tool, the
-    criteria name commands: `npx tsx <kit>/cli.ts check` exits 0, and
-    `npx tsx <kit>/cli.ts call <tool> '<json>' --safe --json` returns
+    criteria name commands: `mcp-inspect check` exits 0, and
+    `mcp-inspect call <tool> '<json>' --safe --json` returns
     the stated result. `--safe` refuses a tool outside `callable`, so
     write `call` criteria only for callable tools. Behaviour of any
     other tool goes in a CI e2e criterion, or in the by-hand notes when
@@ -110,9 +120,13 @@ how the server is tested before drawing the tasks.
   - *CI e2e:* in each task that adds or changes a tool, a criterion that
     `*.e2e.spec.ts` has a test for it with `expectToolResult` or
     `expectToolError`, red before the tool exists and green after; and
-    once, a contract test with `expectContract`. If the project runs
-    Jest, not vitest, the first task adds vitest as a dev dependency for
-    the e2e tests, and says so.
+    once, a contract test with `expectContract`. In a Node project the
+    file sits with the project's tests; if the project runs Jest, not
+    vitest, the first task adds vitest as a dev dependency for the e2e
+    tests, and says so. In any other project the file is
+    `tools/mcp-inspector/e2e/mcp.e2e.spec.ts`, run by
+    `pnpm --dir tools/mcp-inspector e2e`, and a criterion says CI needs
+    Node 22+ beside the server's own runtime.
   - *By hand:* a "Testing by hand" note at the end of the plan, not a
     task: the `list`, `call` and `check` commands for this server.
 
