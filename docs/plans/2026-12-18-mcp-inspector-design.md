@@ -3,7 +3,7 @@
 Date: 2026-12-18
 Status: approved
 Size: feature
-Linear: not created. Built straight from this design on the user's request ("continue to build, no question ask"), with no plan doc or issues
+Linear: H3N-507 (one tracking issue, Done). Built straight from this design on the user's request, with no plan doc or sub-issues
 Project: h3nr7 coding tools
 Builds on: [2026-11-21-references-design.md](./2026-11-21-references-design.md) (the `references/` pattern and `h3nr7-components`). It changes `skills/linear-writing-plans`.
 
