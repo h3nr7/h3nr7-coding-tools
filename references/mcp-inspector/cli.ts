@@ -123,7 +123,7 @@ async function list(inspector: Inspector, p: Parsed, paint: Paint): Promise<CliR
 
   const info = inspector.serverInfo;
   const out: string[] = [
-    `${info?.name ?? "?"} ${info?.version ?? ""} · protocol ${inspector.protocolVersion ?? "?"} · capabilities: ${Object.keys(caps).join(", ") || "none"}`,
+    `${[info?.name ?? "?", info?.version].filter(Boolean).join(" ")} · protocol ${inspector.protocolVersion ?? "?"} · capabilities: ${Object.keys(caps).join(", ") || "none"}`,
   ];
   if (want("tools")) {
     out.push("", paint.bold(`TOOLS (${tools.length})`));
