@@ -17,6 +17,7 @@ a skill that does the copying.
 | `linear-brainstorming` | Before any coding or design work: explores the project, asks clarifying questions one at a time in a dialog, confirms what is being built, proposes two or three approaches to pick from, walks through the design section by section, then writes the approved design doc in `docs/plans/`. Sizes the work as a small change, a feature or a large story. Reads Linear, never writes it. |
 | `linear-writing-plans` | Turns the approved design into a plan of tasks with acceptance criteria in `docs/plans/`, then, after a yes, creates the work in Linear. Never starts implementing. |
 | `linear-executing-plans` | Builds the plan task by task, handing each task to the `tdd-builder` agent to build test first, and committing per task. Keeps Linear current: issues move backlog → to do → in progress → done, criteria are ticked off, and each task gets a comment with its commits and any decision made. Ends with one review of the branch by `linear-code-review`, with full correctness, and asks before merging or pushing. |
+| `linear-completing-plans` | After a plan is built and merged: checks, changing nothing, which of its branches and worktrees are merged (squash merges too, through the pull requests) and which are dangling, and which of its Linear issues are still open, and shows one report. Asks what to do with each open issue (done, backlog, cancel or keep), then on a yes closes the issues, removes the merged worktrees and deletes the merged local branches. Remote branches are deleted only after a second confirmation naming each one. Moves the project to completed once none of its issues are open. |
 | `linear-quick-fix` | For a fix with one obvious way to do it: explores, asks one to three questions in a dialog, files one Linear issue that carries the plan and its done-when list, asks worktree or branch (named from the issue) and then go, and builds straight through, test first by way of the `tdd-builder` agent, to a Done issue. Asks before merging or pushing. No docs; new issues only; anything bigger goes to `linear-brainstorming`. |
 | `linear-tdd` | For existing code with no tests, missing cases or a weak suite: has the `tdd-builder` agent audit it, shows the list of gaps for approval, writes the approved list to a tests plan doc in `docs/plans/`, files one Linear issue for it on a yes, then has the agent prove each line test first and closes the record. Product code changes only where the intended behaviour is written down. Asks before merging or pushing. |
 | `linear-code-review` | Reviews a branch, a feature or the changes since a commit along two axes: Standards (the repo's own rules, then a baseline of code smells) and Spec (what the issue or plan asked for), with a correctness check that is shallow by default and full when asked. Three `code-reviewer` agents read in parallel. Straightforward findings are fixed test first by `tdd-builder`; a smell, code nobody asked for or a complex fix that reaches beyond the feature is offered in a dialog; a U-turn on the plan is only recorded. Leaves a record: a Linear comment and a backlog issue per recorded finding, or a review doc in `docs/plans/`. Never pushes. |
@@ -113,6 +114,7 @@ is `in-your-own-words`, which only runs from its slash command.
 | Design something new | "I want to add a CSV export to the reports page" | `/h3nr7-coding-tools:linear-brainstorming add a CSV export` |
 | Plan an approved design | "plan the CSV export design" | `/h3nr7-coding-tools:linear-writing-plans docs/plans/<date>-csv-export-design.md` |
 | Build a plan | "build ABC-52", "carry on with the plan" | `/h3nr7-coding-tools:linear-executing-plans ABC-52` |
+| Close out a merged plan | "the plan is merged, clean up", "close out ABC-50" | `/h3nr7-coding-tools:linear-completing-plans ABC-50` |
 | Fix something small | "quick fix: the date shows in UTC" | `/h3nr7-coding-tools:linear-quick-fix the date shows in UTC` |
 | Add missing tests | "the parser has no tests, add them" | `/h3nr7-coding-tools:linear-tdd src/parser` |
 | Review code | "review this branch", "review since main" | `/h3nr7-coding-tools:linear-code-review` |
@@ -120,12 +122,14 @@ is `in-your-own-words`, which only runs from its slash command.
 | Inspect or test an MCP server | "check the MCP tools", "add MCP e2e tests" | `/h3nr7-coding-tools:mcp-inspector` |
 | Check Claude has understood you | (slash command only) | `/h3nr7-coding-tools:in-your-own-words` |
 
-A larger piece of work runs through three skills in order:
+A larger piece of work runs through four skills in order:
 `linear-brainstorming` writes the design, `linear-writing-plans` turns
-it into a plan and Linear issues, and `linear-executing-plans` builds it
-and ends with a review. Once you approve the design, brainstorming hands
-straight to the plan; the plan stops once the issues exist, and the
-build starts when you ask for it.
+it into a plan and Linear issues, `linear-executing-plans` builds it
+and ends with a review, and once it is merged `linear-completing-plans`
+closes it out: branches, worktrees, open issues and the project. Once
+you approve the design, brainstorming hands straight to the plan; the
+plan stops once the issues exist, the build starts when you ask for it,
+and so does the close-out.
 
 **Reviews.** `linear-code-review` reviews the checked-out branch, with
 its uncommitted edits, from where it left the default branch. Name
