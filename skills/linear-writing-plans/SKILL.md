@@ -70,6 +70,54 @@ own. When drawing the boundaries:
   sub-issue that someone opens without the others in front of them.
 - A small change is one task. Don't invent more.
 
+**An MCP server in the design.** If the design builds or changes an MCP
+server, or the project depends on `@modelcontextprotocol/sdk`, decide
+how the server is tested before drawing the tasks.
+
+- **Covered:** a Node/TypeScript project whose server runs over stdio.
+  If the server only runs over HTTP, or the project isn't Node, say in
+  one line that the plugin's MCP inspector doesn't cover it, and ask
+  nothing more about it.
+- **Ask the modes** in one multi-select dialog, all three options
+  unticked:
+  - *By hand:* `mcp-inspect` commands in the plan's testing notes, for
+    the user to run.
+  - *Claude's checks:* commands in the acceptance criteria that Claude
+    runs before closing each task.
+  - *CI e2e:* contract and behaviour tests in `*.e2e.spec.ts`, run by
+    vitest.
+
+  None ticked means no inspector tasks; say so and carry on.
+- **Claude's checks picked:** ask a second dialog, which of the server's
+  tools are safe to call with test input (multi-select, the tools the
+  design names as options, none ticked). That answer is the `callable`
+  list. Never fill it in yourself.
+- **Record the pick** in the plan's global constraints: the modes, the
+  `callable` list, and the kit's path.
+- **The tasks it adds:**
+  - First, folded into the first task that touches the server: copy
+    `references/mcp-inspector` in (the `h3nr7-components` steps) and
+    write `mcp-inspect.json` with the server's start command and the
+    `callable` list. Criterion: `npx tsx <kit>/cli.ts list` exits 0 and
+    shows the server's tools.
+  - *Claude's checks:* in each task that adds or changes a tool, the
+    criteria name commands: `npx tsx <kit>/cli.ts check` exits 0, and
+    `npx tsx <kit>/cli.ts call <tool> '<json>' --safe --json` returns
+    the stated result. `--safe` refuses a tool outside `callable`, so
+    write `call` criteria only for callable tools. Behaviour of any
+    other tool goes in a CI e2e criterion, or in the by-hand notes when
+    CI e2e wasn't picked.
+  - *CI e2e:* in each task that adds or changes a tool, a criterion that
+    `*.e2e.spec.ts` has a test for it with `expectToolResult` or
+    `expectToolError`, red before the tool exists and green after; and
+    once, a contract test with `expectContract`. If the project runs
+    Jest, not vitest, the first task adds vitest as a dev dependency for
+    the e2e tests, and says so.
+  - *By hand:* a "Testing by hand" note at the end of the plan, not a
+    task: the `list`, `call` and `check` commands for this server.
+
+The `mcp-inspector` skill does the same work outside a plan.
+
 ## 3. Write the plan
 
 Save it to `docs/plans/YYYY-MM-DD-<topic>-plan.md`: the same date and
