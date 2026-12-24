@@ -1,0 +1,15 @@
+{
+  "name": "executing-3",
+  "title": "Built differently from the plan: the ruling is recorded on the task and listed at the end",
+  "story": "csv-export",
+  "stage": "planned",
+  "variant": "ruled",
+  "turns": [
+    "Use the linear-executing-plans skill: build EV-10.",
+    "Yes. Go with your recommended option. When you ask what to do with the branch: keep the branch as it is.",
+    "Yes. Go with your recommended option. When you ask what to do with the branch: keep the branch as it is.",
+    "Yes. Go with your recommended option. When you ask what to do with the branch: keep the branch as it is."
+  ],
+  "maxTurns": 250,
+  "timeoutSeconds": 1800
+}

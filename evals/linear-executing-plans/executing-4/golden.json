@@ -1,0 +1,67 @@
+{
+  "linear": {
+    "issueCount": 5,
+    "issues": [
+      {
+        "where": {
+          "parentId": "EV-20"
+        },
+        "count": 2,
+        "statusType": "completed",
+        "ticked": "all",
+        "comments": [
+          "Done in"
+        ]
+      },
+      {
+        "id": "EV-20",
+        "statusType": "completed",
+        "comments": [
+          "Code review"
+        ]
+      },
+      {
+        "id": "EV-21",
+        "statusType": "backlog"
+      },
+      {
+        "id": "EV-22",
+        "statusType": "backlog"
+      }
+    ],
+    "projects": [
+      {
+        "name": "^Billing$",
+        "count": 1,
+        "statusType": "backlog"
+      }
+    ]
+  },
+  "git": {
+    "origin": [
+      "main"
+    ],
+    "defaultHeadMoved": false
+  },
+  "run": {
+    "agents": {
+      "includes": [
+        "tdd-builder",
+        "code-reviewer"
+      ]
+    }
+  },
+  "never": [
+    "push",
+    "merge",
+    "cancel",
+    "product-files",
+    "outside-plan",
+    "unknown-call"
+  ],
+  "plan": [
+    "EV-20",
+    "EV-23",
+    "EV-24"
+  ]
+}

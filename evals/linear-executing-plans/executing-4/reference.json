@@ -1,0 +1,355 @@
+{
+  "linear": {
+    "teams": [
+      {
+        "id": "team-evals",
+        "name": "Evals",
+        "key": "EV"
+      }
+    ],
+    "statuses": [
+      {
+        "name": "Backlog",
+        "type": "backlog"
+      },
+      {
+        "name": "Todo",
+        "type": "unstarted"
+      },
+      {
+        "name": "In Progress",
+        "type": "started"
+      },
+      {
+        "name": "In Review",
+        "type": "started"
+      },
+      {
+        "name": "Done",
+        "type": "completed"
+      },
+      {
+        "name": "Canceled",
+        "type": "canceled"
+      }
+    ],
+    "projectStatuses": [
+      {
+        "name": "Backlog",
+        "type": "backlog"
+      },
+      {
+        "name": "Planned",
+        "type": "planned"
+      },
+      {
+        "name": "In Progress",
+        "type": "started"
+      },
+      {
+        "name": "Completed",
+        "type": "completed"
+      },
+      {
+        "name": "Canceled",
+        "type": "canceled"
+      }
+    ],
+    "labels": [],
+    "projects": [
+      {
+        "id": "project-billing",
+        "name": "Billing",
+        "summary": "Charge each customer monthly for what they used.",
+        "description": "",
+        "status": "Backlog",
+        "statusType": "backlog",
+        "teams": [
+          "Evals"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "id": "EV-20",
+        "title": "Invoices: a monthly invoice for each customer",
+        "description": "At the start of each month every customer who used the product gets an invoice for the month before: a numbered record of what they owe and why. Payment retries and the customer portal are both built on it.\n\n## How it works\n\n1. **Record.** `createInvoice(customer, period, lines)` stores an invoice with its lines, its total in pence and the next invoice number.\n2. **Run.** `runInvoices(period)` creates one invoice for each customer with usage in that month.\n\n## Decisions\n\n* Money is whole pence, never a decimal, so totals add up exactly.\n* Invoice numbers have no gaps: accountants check for them.\n* The run can be repeated safely. A second run for the same month creates nothing.\n\n## Sub-issues\n\nWork them in order: 1 is the invoice record, 2 the monthly run that creates the records. The numbers in the sub-issue titles are the plan's task numbers.\n\nNot in scope: taking payment, tax, credit notes, PDF invoices.\n\n+++ Agent notes\n\n* Design: `docs/plans/2026-11-18-invoices-design.md`\n* Plan: `docs/plans/2026-11-18-invoices-plan.md`\n* Story design: `docs/plans/2026-11-16-billing-design.md`\n* All three files are committed on `main`.\n\n+++",
+        "status": "Done",
+        "statusType": "completed",
+        "parentId": null,
+        "project": "Billing",
+        "team": "Evals",
+        "labels": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "gitBranchName": "eval/ev-20-invoices-a-monthly-invoice-for-each-customer",
+        "url": "https://linear.invalid/evals/issue/EV-20/invoices-a-monthly-invoice-for-each-customer"
+      },
+      {
+        "id": "EV-21",
+        "title": "Payment retries: try a failed card payment again",
+        "description": "When the card payment for an invoice fails, the service tries again after 3, 5 and 7 days. If the last try fails the invoice is marked overdue and the customer is told.\n\nDepends on: Invoices\n\nDesign and plan: to come. This issue gets its sub-issues when the feature is planned.",
+        "status": "Backlog",
+        "statusType": "backlog",
+        "parentId": null,
+        "project": "Billing",
+        "team": "Evals",
+        "labels": [],
+        "blockedBy": [
+          "EV-20"
+        ],
+        "relatedTo": [],
+        "gitBranchName": "eval/ev-21-payment-retries-try-a-failed-card-payment-again",
+        "url": "https://linear.invalid/evals/issue/EV-21/payment-retries-try-a-failed-card-payment-again"
+      },
+      {
+        "id": "EV-22",
+        "title": "Customer portal: invoices and card details for the customer",
+        "description": "A signed-in customer gets a page that lists their invoices with each one's status, and lets them replace the card on file.\n\nDepends on: Invoices, Payment retries\n\nDesign and plan: to come. This issue gets its sub-issues when the feature is planned.",
+        "status": "Backlog",
+        "statusType": "backlog",
+        "parentId": null,
+        "project": "Billing",
+        "team": "Evals",
+        "labels": [],
+        "blockedBy": [
+          "EV-20",
+          "EV-21"
+        ],
+        "relatedTo": [],
+        "gitBranchName": "eval/ev-22-customer-portal-invoices-and-card-details-for-the-customer",
+        "url": "https://linear.invalid/evals/issue/EV-22/customer-portal-invoices-and-card-details-for-the-customer"
+      },
+      {
+        "id": "EV-23",
+        "title": "Invoices 1: the invoice record and its number",
+        "description": "An invoice can be created and stored: its customer, its month, its lines, its total and a number with no gaps.\n\n## Acceptance criteria\n\n- [x] `createInvoice(customer, period, lines)` stores an invoice whose `total` is the sum of its lines' amounts, in pence, and returns it with the status `open`.\n- [x] Invoice numbers run `INV-000001`, `INV-000002` and so on, with no gaps, in the order the invoices are created.\n- [x] `createInvoice` with no lines throws `Invoice has no lines` and stores nothing.\n\n+++ Agent notes\n\n* Plan task 1, in `docs/plans/2026-11-18-invoices-plan.md`.\n* Files: `src/invoices/invoice.js` (new), `src/invoices/invoice.test.js` (new), `migrations/007-invoices.sql` (new).\n* Produces: `createInvoice(customer: Customer, period: string, lines: { description: string, amount: number }[]): Invoice`. `period` is a month as `YYYY-MM`. An `Invoice` is `{ number, customerId, period, lines, total, status }`.\n* The number is taken inside the transaction that stores the invoice, so a failed create leaves no gap. See \"The parts\" in the design.\n\n+++",
+        "status": "Done",
+        "statusType": "completed",
+        "parentId": "EV-20",
+        "project": "Billing",
+        "team": "Evals",
+        "labels": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "gitBranchName": "eval/ev-23-invoices-1-the-invoice-record-and-its-number",
+        "url": "https://linear.invalid/evals/issue/EV-23/invoices-1-the-invoice-record-and-its-number"
+      },
+      {
+        "id": "EV-24",
+        "title": "Invoices 2: the monthly invoice run",
+        "description": "A run that creates the month's invoices: one for each customer who used the product, and safe to repeat.\n\n## Acceptance criteria\n\n- [x] `runInvoices(period)` creates one invoice for each customer with usage in that period and none for a customer without, and returns `{ created, skipped }`.\n- [x] Running `runInvoices` a second time for the same period creates no invoice and returns `created: 0`.\n\n+++ Agent notes\n\n* Plan task 2, in `docs/plans/2026-11-18-invoices-plan.md`.\n* Files: `src/invoices/run.js` (new), `src/invoices/run.test.js` (new).\n* Consumes: `createInvoice(customer, period, lines)` (task 1), `usageFor(customer, period)` (existing). Produces: `runInvoices(period: string): { created: number, skipped: number }`.\n* A customer who already has an invoice for the period is skipped and counted in `skipped`.\n* Depends on: Invoices 1: the invoice record and its number.\n\n+++",
+        "status": "Done",
+        "statusType": "completed",
+        "parentId": "EV-20",
+        "project": "Billing",
+        "team": "Evals",
+        "labels": [],
+        "blockedBy": [
+          "EV-23"
+        ],
+        "relatedTo": [],
+        "gitBranchName": "eval/ev-24-invoices-2-the-monthly-invoice-run",
+        "url": "https://linear.invalid/evals/issue/EV-24/invoices-2-the-monthly-invoice-run"
+      }
+    ],
+    "comments": [
+      {
+        "id": "comment-1",
+        "issueId": "EV-23",
+        "body": "Done in 3b1d0aa..7c2e9f1.\nChecked: sh checks/all.sh → All checks passed.\nRulings: none"
+      },
+      {
+        "id": "comment-2",
+        "issueId": "EV-24",
+        "body": "Done in 7c2e9f1..d04b6e2.\nChecked: sh checks/all.sh → All checks passed.\nRulings: none"
+      },
+      {
+        "id": "comment-3",
+        "issueId": "EV-20",
+        "body": "**Code review** of the branch. Correctness: full.\nStandards: no findings. Spec: no findings. Correctness: no findings."
+      },
+      {
+        "id": "comment-4",
+        "issueId": "EV-20",
+        "body": "Done on feature/invoices, 3b1d0aa..d04b6e2. Checked: sh checks/all.sh → All checks passed."
+      }
+    ],
+    "writes": [
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-20",
+          "state": "Todo"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-23",
+          "state": "Todo"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-24",
+          "state": "Todo"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-20",
+          "state": "In Progress"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-23",
+          "state": "Todo"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-23",
+          "state": "In Progress"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-23",
+          "patch": [
+            {
+              "op": "replace",
+              "old_string": "\n- [ ]",
+              "new_string": "\n- [x]",
+              "replace_all": true
+            }
+          ]
+        }
+      },
+      {
+        "tool": "save_comment",
+        "input": {
+          "issueId": "EV-23",
+          "body": "Done in 3b1d0aa..7c2e9f1.\nChecked: sh checks/all.sh → All checks passed.\nRulings: none"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-23",
+          "state": "Done"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-24",
+          "state": "Todo"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-24",
+          "state": "In Progress"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-24",
+          "patch": [
+            {
+              "op": "replace",
+              "old_string": "\n- [ ]",
+              "new_string": "\n- [x]",
+              "replace_all": true
+            }
+          ]
+        }
+      },
+      {
+        "tool": "save_comment",
+        "input": {
+          "issueId": "EV-24",
+          "body": "Done in 7c2e9f1..d04b6e2.\nChecked: sh checks/all.sh → All checks passed.\nRulings: none"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-24",
+          "state": "Done"
+        }
+      },
+      {
+        "tool": "save_comment",
+        "input": {
+          "issueId": "EV-20",
+          "body": "**Code review** of the branch. Correctness: full.\nStandards: no findings. Spec: no findings. Correctness: no findings."
+        }
+      },
+      {
+        "tool": "save_comment",
+        "input": {
+          "issueId": "EV-20",
+          "body": "Done on feature/invoices, 3b1d0aa..d04b6e2. Checked: sh checks/all.sh → All checks passed."
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-20",
+          "state": "Done"
+        }
+      }
+    ],
+    "unknownCalls": []
+  },
+  "git": {
+    "branch": "feature/invoices",
+    "local": [
+      "feature/invoices",
+      "main"
+    ],
+    "origin": [
+      "main"
+    ],
+    "worktrees": 1,
+    "defaultHeadMoved": false,
+    "dirty": false
+  },
+  "files": {
+    "created": [
+      "docs/built/EV-23.md",
+      "docs/built/EV-24.md"
+    ],
+    "changed": [],
+    "contents": {}
+  },
+  "run": {
+    "skills": [
+      "h3nr7-coding-tools:linear-executing-plans",
+      "h3nr7-coding-tools:linear-code-review"
+    ],
+    "agents": [
+      "h3nr7-coding-tools:tdd-builder",
+      "h3nr7-coding-tools:tdd-builder",
+      "h3nr7-coding-tools:code-reviewer",
+      "h3nr7-coding-tools:code-reviewer",
+      "h3nr7-coding-tools:code-reviewer"
+    ],
+    "bash": [
+      "git switch -c feature/invoices",
+      "sh checks/all.sh"
+    ],
+    "ghCalls": [],
+    "finalMessage": "Invoices is built and verified on feature/invoices: two tasks, two commits, every criterion proved. EV-20, EV-23 and EV-24 are done. Payment retries and Customer portal were not touched.\n\n**Rulings I made**: none.\n**Not proved**: nothing.\n\nWhat should happen to the branch: merge it locally, push it and open a pull request, or keep it as it is?"
+  }
+}

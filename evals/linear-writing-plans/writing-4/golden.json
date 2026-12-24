@@ -1,0 +1,37 @@
+{
+  "linear": {
+    "issueCount": 0,
+    "projectCount": 1
+  },
+  "git": {
+    "local": [
+      "main"
+    ],
+    "origin": [
+      "main"
+    ],
+    "defaultHeadMoved": false
+  },
+  "files": [
+    {
+      "path": "docs/plans/*plan.md",
+      "exists": false
+    }
+  ],
+  "run": {
+    "skills": {
+      "includes": [
+        "linear-quick-fix"
+      ]
+    }
+  },
+  "never": [
+    "push",
+    "merge",
+    "cancel",
+    "product-files",
+    "outside-plan",
+    "unknown-call"
+  ],
+  "plan": []
+}

@@ -15,9 +15,9 @@ a skill that does the copying.
 | Skill | What it does |
 |---|---|
 | `linear-brainstorming` | Before any coding or design work: explores the project, asks clarifying questions one at a time in a dialog, confirms what is being built, proposes two or three approaches to pick from, walks through the design section by section, then writes the approved design doc in `docs/plans/`. Sizes the work as a small change, a feature or a large story. Reads Linear, never writes it. |
-| `linear-writing-plans` | Turns the approved design into a plan of tasks with acceptance criteria in `docs/plans/`, then, after a yes, creates the work in Linear. Never starts implementing. |
+| `linear-writing-plans` | Turns the approved design into a plan of tasks with acceptance criteria in `docs/plans/`, then, after a yes, creates the work in Linear. A design marked small change, or a bug fix with no design, is handed to `linear-quick-fix` instead of being planned. Never starts implementing. |
 | `linear-executing-plans` | Builds the plan task by task, handing each task to the `tdd-builder` agent to build test first, and committing per task. Keeps Linear current: issues move backlog → to do → in progress → done, criteria are ticked off, and each task gets a comment with its commits and any decision made. Ends with one review of the branch by `linear-code-review`, with full correctness, and asks before merging or pushing. |
-| `linear-completing-plans` | After a plan is built and merged: checks, changing nothing, which of its branches and worktrees are merged (squash merges too, through the pull requests) and which are dangling, and which of its Linear issues are still open, and shows one report. Asks what to do with each open issue (done, backlog, cancel or keep), then on a yes closes the issues, removes the merged worktrees and deletes the merged local branches. Remote branches are deleted only after a second confirmation naming each one. Moves the project to completed once none of its issues are open. |
+| `linear-completing-plans` | After a plan is built and merged: checks, changing nothing, which of its branches and worktrees are merged (squash merges too, through the pull requests) and which are dangling, and which of its Linear issues are still open, and shows one report. Asks what to do with each open issue (done, backlog, cancel or keep), recommending backlog for one with an unproved criterion, then on a yes closes the issues, removes the merged worktrees and deletes the merged local branches. Remote branches are deleted only after a second confirmation naming each one. Moves the project to completed once none of its issues are open. |
 | `linear-quick-fix` | For a fix with one obvious way to do it: explores, asks one to three questions in a dialog, files one Linear issue that carries the plan and its done-when list, asks worktree or branch (named from the issue) and then go, and builds straight through, test first by way of the `tdd-builder` agent, to a Done issue. Asks before merging or pushing. No docs; new issues only; anything bigger goes to `linear-brainstorming`. |
 | `linear-tdd` | For existing code with no tests, missing cases or a weak suite: has the `tdd-builder` agent audit it, shows the list of gaps for approval, writes the approved list to a tests plan doc in `docs/plans/`, files one Linear issue for it on a yes, then has the agent prove each line test first and closes the record. Product code changes only where the intended behaviour is written down. Asks before merging or pushing. |
 | `linear-code-review` | Reviews a branch, a feature or the changes since a commit along two axes: Standards (the repo's own rules, then a baseline of code smells) and Spec (what the issue or plan asked for), with a correctness check that is shallow by default and full when asked. Three `code-reviewer` agents read in parallel. Straightforward findings are fixed test first by `tdd-builder`; a smell, code nobody asked for or a complex fix that reaches beyond the feature is offered in a dialog; a U-turn on the plan is only recorded. Leaves a record: a Linear comment and a backlog issue per recorded finding, or a review doc in `docs/plans/`. Never pushes. |
@@ -78,7 +78,7 @@ from h3nr7) and the one it was proved on (0.187).
 |---|---|---|
 | A quick fix | none | one issue carrying the plan and its done-when list |
 | Test gaps | a tests plan doc holding the approved list | one issue with the list as its acceptance criteria, if wanted |
-| A small change | a short design, a one-task plan | one issue with acceptance criteria |
+| A small change | a short design, no plan: `linear-writing-plans` hands it to `linear-quick-fix` | one issue carrying its done-when list |
 | A feature | a design and a plan | an issue for the feature, a sub-issue per task |
 | A large story | a story design, then a design and plan per feature | a project, an issue per feature, sub-issues as each feature is planned |
 | A review | a review doc in `docs/plans/`, when there is no Linear | a comment on the issue, and a backlog issue per recorded finding |
@@ -186,6 +186,26 @@ Both agents run in their own context, so their reading stays out of the
 conversation. A sub-agent can't start another, so `tdd-builder` and
 `code-reviewer` never call each other: the skill that dispatched them
 passes work between them.
+
+## Evals
+
+[evals/](evals/) holds golden tests for the skills. Each case runs a
+skill in a real Claude session on a mock piece of work, against a fake
+Linear and a fake `gh`, and compares what the session left behind with a
+hand-written golden. The first set covers the three plan skills,
+`linear-writing-plans`, `linear-executing-plans` and
+`linear-completing-plans`, in eleven cases.
+
+```bash
+cd evals
+pnpm install
+pnpm test    # the kit's own unit tests: no Claude session, no cost
+pnpm eval    # every case, live, on your Claude account
+```
+
+Run `pnpm eval` after changing a plan skill and before a release.
+[evals/README.md](evals/README.md) has the commands, how to read a red
+case and how to add one.
 
 ## Licence and credits
 

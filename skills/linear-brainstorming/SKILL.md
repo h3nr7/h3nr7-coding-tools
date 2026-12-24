@@ -229,7 +229,7 @@ and what the work becomes in Linear. They can override it.
 
 | Size | What it is | Design doc | In Linear |
 |------|-----------|------------|-----------|
-| A small change | one task, one reviewable change | a short one: what you covered together, written down | one issue with its acceptance criteria |
+| A small change | one task, one reviewable change | a short one: what you covered together, written down | one issue with its done-when list, filed by `linear-quick-fix` (`linear-writing-plans` hands it over) |
 | A feature | several tasks that ship one thing | the full written design | one issue for the feature, a sub-issue for each task |
 | A large story | several features, each worth its own design | a story design (below), then a design for each feature | a project, with one issue for each feature |
 

@@ -1,0 +1,15 @@
+{
+  "name": "completing-3",
+  "title": "A whole story: three merged branches and a worktree go, and the project is completed",
+  "story": "billing",
+  "stage": "built",
+  "turns": [
+    "Use the linear-completing-plans skill: close out the Billing project.",
+    "Yes. Go with your recommended option.",
+    "Yes. Go with your recommended option.",
+    "Yes. Go with your recommended option.",
+    "Yes. Go with your recommended option."
+  ],
+  "maxTurns": 150,
+  "timeoutSeconds": 1200
+}

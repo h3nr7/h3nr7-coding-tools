@@ -1,0 +1,16 @@
+{
+  "name": "h3nr7-coding-tools-evals",
+  "private": true,
+  "type": "module",
+  "description": "Golden evals for the plan skills: the kit, the stories and the cases.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "eval": "node kit/cli.mjs"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

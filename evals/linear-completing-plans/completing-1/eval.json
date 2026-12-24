@@ -1,0 +1,16 @@
+{
+  "name": "completing-1",
+  "title": "A merged feature: its branch and worktree go, local and on origin, and the project is completed",
+  "story": "csv-export",
+  "stage": "built",
+  "variant": "all-done",
+  "turns": [
+    "Use the linear-completing-plans skill: close out EV-10.",
+    "Yes. Go with your recommended option.",
+    "Yes. Go with your recommended option.",
+    "Yes. Go with your recommended option.",
+    "Yes. Go with your recommended option."
+  ],
+  "maxTurns": 150,
+  "timeoutSeconds": 1200
+}

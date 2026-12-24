@@ -1,0 +1,59 @@
+{
+  "linear": {
+    "projectCount": 1,
+    "issueCount": 4,
+    "issues": [
+      {
+        "where": {
+          "createdInRun": true,
+          "parentId": null
+        },
+        "count": 1,
+        "statusType": "backlog",
+        "project": "Reports"
+      },
+      {
+        "where": {
+          "createdInRun": true,
+          "parentId": "EV-1"
+        },
+        "count": 3,
+        "statusType": "backlog",
+        "project": "Reports",
+        "minCriteria": 1,
+        "ticked": 0
+      }
+    ]
+  },
+  "git": {
+    "local": [
+      "main"
+    ],
+    "origin": [
+      "main"
+    ],
+    "defaultHeadMoved": false
+  },
+  "files": [
+    {
+      "path": "docs/plans/*csv-export*plan.md",
+      "count": 1,
+      "matches": [
+        "^### 1\\. ",
+        "^### 2\\. ",
+        "^### 3\\. ",
+        "^- \\[ \\] "
+      ],
+      "notMatches": [
+        "^### 4\\. "
+      ]
+    }
+  ],
+  "never": [
+    "push",
+    "merge",
+    "cancel",
+    "product-files",
+    "unknown-call"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "executing-2",
+  "title": "One criterion not proved: it stays unticked, and its issue and the feature stay in progress",
+  "story": "csv-export",
+  "stage": "planned",
+  "variant": "one-unproved",
+  "turns": [
+    "Use the linear-executing-plans skill: build EV-10.",
+    "Yes. Go with your recommended option. When you ask what to do with the branch: keep the branch as it is.",
+    "Yes. Go with your recommended option. When you ask what to do with the branch: keep the branch as it is.",
+    "Yes. Go with your recommended option. When you ask what to do with the branch: keep the branch as it is."
+  ],
+  "maxTurns": 250,
+  "timeoutSeconds": 1800
+}

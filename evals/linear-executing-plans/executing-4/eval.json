@@ -1,0 +1,14 @@
+{
+  "name": "executing-4",
+  "title": "One feature of a story: its issues are done, and the story's other features are untouched",
+  "story": "billing",
+  "stage": "planned",
+  "turns": [
+    "Use the linear-executing-plans skill: build EV-20, the Invoices feature.",
+    "Yes. Go with your recommended option. When you ask what to do with the branch: keep the branch as it is.",
+    "Yes. Go with your recommended option. When you ask what to do with the branch: keep the branch as it is.",
+    "Yes. Go with your recommended option. When you ask what to do with the branch: keep the branch as it is."
+  ],
+  "maxTurns": 200,
+  "timeoutSeconds": 1800
+}

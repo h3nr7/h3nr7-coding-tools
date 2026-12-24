@@ -1,6 +1,6 @@
 ---
 name: linear-writing-plans
-description: "Use this after linear-brainstorming approves a design, or whenever there is a design doc or spec and the user wants an implementation plan, a task breakdown, tickets or Linear issues for it. It turns the design into ordered tasks with acceptance criteria, saves the plan in docs/plans/, and after the user approves it creates the work in Linear: an issue for the feature, a sub-issue for each task, or a project for a story of several features. If Linear is not available it writes the plan doc only. It never starts implementing."
+description: "Use this after linear-brainstorming approves a design, or whenever there is a design doc or spec and the user wants an implementation plan, a task breakdown, tickets or Linear issues for it. It turns the design into ordered tasks with acceptance criteria, saves the plan in docs/plans/, and after the user approves it creates the work in Linear: an issue for the feature, a sub-issue for each task, or a project for a story of several features. A design marked small change, or a bug fix or small change with no design, is not planned here: it is handed to linear-quick-fix. If Linear is not available it writes the plan doc only. It never starts implementing."
 ---
 
 # Linear Writing Plans
@@ -28,15 +28,30 @@ one the user names. If they name a Linear issue instead, read the issue,
 its comments and its sub-issues now, and find its design from the paths
 in the issue's agent notes or from the design doc whose `Linear:` line
 names it. If they name nothing, take the most recent
-`docs/plans/*-design.md` and say which one you took.
+`docs/plans/*-design.md` and say which one you took. A request for work
+that no design in `docs/plans/` covers has no design: don't borrow an
+unrelated one.
 
 Read it in full, header first. The header decides what happens next:
 
+- **`Size: small change`:** this is quick-fix work, not a plan. Say so
+  in one line, then invoke `linear-quick-fix`, passing the design's
+  path. Write no plan doc, create no issues, and don't wait for a yes
+  first: `linear-quick-fix` asks its own questions and has its own
+  gates. The one exception is a small change whose `Linear:` line names
+  an existing issue. It keeps the one-task plan, because
+  `linear-quick-fix` only files new issues.
 - **`Size: large story`:** a story gets no task plan. Its plan is the
   ordered list of features it already contains. Skip to step 5.
-- **`Status: draft`, or no design at all:** stop and say so. The plan
-  argues from the design, so a plan written without one is guesswork.
-  Offer `linear-brainstorming`.
+- **`Status: draft`:** stop and say so. The plan argues from the
+  design, so a plan written from a draft is guesswork. Offer
+  `linear-brainstorming`.
+- **No design at all:** it depends on what was asked for. A bug fix, or
+  a small change with one obvious way to do it, is handed to
+  `linear-quick-fix` the same way: say so in one line and invoke it
+  with the request, with no plan doc, no issues and no wait for a yes.
+  Anything else: stop and say so, since a plan written without a design
+  is guesswork, and offer `linear-brainstorming`.
 - **Lines missing**, as in a design written before this skill: treat any
   status other than draft as approved. Take the size from the content and
   say what you took it to be. A missing `Linear:` or `Project:` line
@@ -68,7 +83,8 @@ own. When drawing the boundaries:
   its neighbour.
 - Order tasks so each depends only on tasks before it. Each one becomes a
   sub-issue that someone opens without the others in front of them.
-- A small change is one task. Don't invent more.
+- A small change that reaches this step (one with an existing issue)
+  is one task. Don't invent more.
 
 **An MCP server in the design.** If the design builds or changes an MCP
 server, or the project depends on `@modelcontextprotocol/sdk`, decide

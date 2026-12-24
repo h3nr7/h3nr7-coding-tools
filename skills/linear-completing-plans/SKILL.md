@@ -163,8 +163,9 @@ For each item, the action you propose:
 | Not merged, open PR, merged then more work | keep |
 | Worktree on a merged branch, clean | remove |
 | Worktree with uncommitted changes, or on a branch that isn't merged | keep |
-| Issue whose work is on the default branch | offer mark done, recommended |
-| Issue whose work isn't on the default branch | offer the choice, keep open recommended |
+| Open issue with an unticked criterion, whatever its branch says | offer move to backlog, out of the project, recommended |
+| Open issue, every criterion ticked, work on the default branch | offer mark done, recommended |
+| Open issue, every criterion ticked, work not on the default branch | offer the choice, keep open recommended |
 | Project with no open issues left after the above | move to completed |
 
 If the checkout is on one of the branches to be deleted, add switching
@@ -183,7 +184,9 @@ glance:
   the pull request number or the commit count), proposed action.
 - **Worktrees**: path, branch, clean or not, proposed action.
 - **Open issues**: identifier, title, status, whether its work is on the
-  default branch, unticked criteria.
+  default branch, and each unticked criterion, quoted. An unticked
+  criterion is why the issue is proposed for backlog, so the report
+  names it.
 - **Project**: its status, the open issues that would keep it open, and
   what will happen to it.
 - **Final check**: the command and its result, or "none named".
@@ -202,10 +205,12 @@ issue, the project already completed), say so and stop.
 For each open issue, one question in the dialog, up to four in one
 dialog. Its options:
 
-- **Mark done.** Its work is merged. Recommended when step 2 found it on
-  the default branch.
+- **Mark done.** Its work is merged. Recommended only when every
+  criterion is ticked and step 2 found the work on the default branch.
 - **Move to backlog, out of the project.** It's a follow-up, not part of
-  this plan any more.
+  this plan any more. Recommended when a criterion is unticked: the
+  work may be merged, but that criterion was never proved, and closing
+  the issue would say it was.
 - **Cancel.** It won't be done. Ask for the reason if it isn't already
   clear; it goes in a comment.
 - **Keep open.** Leave it as it is. The project then stays open.
@@ -244,15 +249,19 @@ gone:
    - Mark done: `Closed out: work on <default> in <commits or PR>.`
      Tick no criterion that wasn't proved: the comment says which are
      unticked, if any. Move it to the team's done status.
-   - Backlog: `Moved out of <project>: <reason>.` Remove it from the
-     project and move it to the team's backlog status.
+   - Backlog: remove it from the project and move it to the team's
+     backlog status. It keeps its parent. For an unticked criterion the
+     comment names the criterion and what it still needs:
+     `Moved out of <project>: "<criterion>" not proved. Needs: <what>.`
+     For any other reason: `Moved out of <project>: <reason>.`
    - Cancel: `Canceled at close-out: <reason>.` Move it to the team's
      canceled status.
    - Keep open: nothing.
 
-   Then the feature issue: if every sub-issue is now done or canceled
-   and it isn't, move it to done, with a comment naming the merged pull
-   request or commit range.
+   Then the feature issue: if every sub-issue is now done, canceled or
+   moved to backlog, and it isn't done itself, move it to done, with a
+   comment naming the merged pull request or commit range and any
+   sub-issue that went to backlog.
 2. **The checkout.** If it is on a branch to be deleted, switch it to
    the default branch and fast-forward it. If the fast-forward fails,
    stop and say so.
@@ -333,7 +342,7 @@ Don't create issues for anything you noticed unless asked.
 | Mark done, step 7 | → done | |
 | Backlog, step 7 | → backlog, out of the project | |
 | Cancel, step 7 | → canceled, with a comment | |
-| Every sub-issue done or canceled, step 7 | feature issue → done | |
+| Every sub-issue done, canceled or moved to backlog, step 7 | feature issue → done | |
 | No open issue left, step 9 | | → completed |
 
 Pick statuses by type, since names differ between teams: done is the

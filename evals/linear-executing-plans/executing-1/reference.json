@@ -1,0 +1,394 @@
+{
+  "linear": {
+    "teams": [
+      {
+        "id": "team-evals",
+        "name": "Evals",
+        "key": "EV"
+      }
+    ],
+    "statuses": [
+      {
+        "name": "Backlog",
+        "type": "backlog"
+      },
+      {
+        "name": "Todo",
+        "type": "unstarted"
+      },
+      {
+        "name": "In Progress",
+        "type": "started"
+      },
+      {
+        "name": "In Review",
+        "type": "started"
+      },
+      {
+        "name": "Done",
+        "type": "completed"
+      },
+      {
+        "name": "Canceled",
+        "type": "canceled"
+      }
+    ],
+    "projectStatuses": [
+      {
+        "name": "Backlog",
+        "type": "backlog"
+      },
+      {
+        "name": "Planned",
+        "type": "planned"
+      },
+      {
+        "name": "In Progress",
+        "type": "started"
+      },
+      {
+        "name": "Completed",
+        "type": "completed"
+      },
+      {
+        "name": "Canceled",
+        "type": "canceled"
+      }
+    ],
+    "labels": [],
+    "projects": [
+      {
+        "id": "project-reports",
+        "name": "Reports",
+        "summary": "The Reports app: a list of reports, and a page for each.",
+        "description": "",
+        "status": "Backlog",
+        "statusType": "backlog",
+        "teams": [
+          "Evals"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "id": "EV-10",
+        "title": "CSV export: download a report as a CSV file",
+        "description": "Someone looking at a report can download it as a CSV file and open it in a spreadsheet. Today the only way out is to copy the table, which loses rows and mangles fields with commas in them.\n\n## How it works\n\n1. **Serialise.** `toCsv(report)` turns a report's column names and rows into CSV text.\n2. **Serve.** `GET /reports/:id/export` answers with that text as a file download.\n3. **Click.** The report page gets an Export button that fetches the file and saves it.\n\n## Decisions\n\n* CSV only: every spreadsheet opens it, and it needs no dependency.\n* The file holds the whole report, not the rows on screen, so it comes from the server.\n* Only fields that need quotes get them, as RFC 4180 says.\n\n## Sub-issues\n\nWork them in order: 1 is the serialiser, 2 the endpoint that serves it, 3 the button that fetches it. The numbers in the sub-issue titles are the plan's task numbers.\n\nNot in scope: XLSX or PDF, a filtered or sorted view, scheduled exports, several reports at once.\n\n+++ Agent notes\n\n* Design: `docs/plans/2026-11-02-csv-export-design.md`\n* Plan: `docs/plans/2026-11-02-csv-export-plan.md`\n* Both files are committed on `main`.\n\n+++",
+        "status": "Done",
+        "statusType": "completed",
+        "parentId": null,
+        "project": "Reports",
+        "team": "Evals",
+        "labels": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "gitBranchName": "eval/ev-10-csv-export-download-a-report-as-a-csv-file",
+        "url": "https://linear.invalid/evals/issue/EV-10/csv-export-download-a-report-as-a-csv-file"
+      },
+      {
+        "id": "EV-11",
+        "title": "CSV export 1: the CSV serialiser",
+        "description": "A function that turns a report into CSV text, so the endpoint has something to serve.\n\n## Acceptance criteria\n\n- [x] `toCsv(report)` returns the column names as the first line and one line per row, with fields separated by commas and every line ended by `\\r\\n`.\n- [x] A field holding a comma, a double quote or a line break is wrapped in double quotes, with each double quote inside it doubled.\n- [x] A report with no rows returns the header line alone.\n\n+++ Agent notes\n\n* Plan task 1, in `docs/plans/2026-11-02-csv-export-plan.md`.\n* Files: `src/csv/to-csv.js` (new), `src/csv/to-csv.test.js` (new).\n* Produces: `toCsv(report: { columns: string[], rows: string[][] }): string`.\n* A field is quoted only when it holds a comma, a double quote or a line break. Its text is never changed beyond that: no trimming, no number formatting. See \"The parts\" in the design.\n\n+++",
+        "status": "Done",
+        "statusType": "completed",
+        "parentId": "EV-10",
+        "project": "Reports",
+        "team": "Evals",
+        "labels": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "gitBranchName": "eval/ev-11-csv-export-1-the-csv-serialiser",
+        "url": "https://linear.invalid/evals/issue/EV-11/csv-export-1-the-csv-serialiser"
+      },
+      {
+        "id": "EV-12",
+        "title": "CSV export 2: the export endpoint",
+        "description": "An endpoint that answers with a report as a CSV download.\n\n## Acceptance criteria\n\n- [x] `GET /reports/:id/export` answers 200 with `Content-Type: text/csv; charset=utf-8`, `Content-Disposition: attachment; filename=\"report-<id>.csv\"` and `toCsv`'s output as the body.\n- [x] In the load check, a 10,000-row report exports in under 5 seconds.\n- [x] `GET /reports/:id/export` for an id with no report answers 404 with the body `Report not found`.\n\n+++ Agent notes\n\n* Plan task 2, in `docs/plans/2026-11-02-csv-export-plan.md`.\n* Files: `src/routes/export.js` (new), `src/routes/export.test.js` (new), `src/routes/index.js`.\n* Consumes: `toCsv(report)` (task 1), `getReport(id)` (existing). Produces: `GET /reports/:id/export`.\n* The route is registered beside the report page's route, behind the same session check. The body is `toCsv`'s output, unchanged.\n* Depends on: CSV export 1: the CSV serialiser.\n\n+++",
+        "status": "Done",
+        "statusType": "completed",
+        "parentId": "EV-10",
+        "project": "Reports",
+        "team": "Evals",
+        "labels": [],
+        "blockedBy": [
+          "EV-11"
+        ],
+        "relatedTo": [],
+        "gitBranchName": "eval/ev-12-csv-export-2-the-export-endpoint",
+        "url": "https://linear.invalid/evals/issue/EV-12/csv-export-2-the-export-endpoint"
+      },
+      {
+        "id": "EV-13",
+        "title": "CSV export 3: the Export button",
+        "description": "A button on the report page that downloads the report.\n\n## Acceptance criteria\n\n- [x] The report page shows an `Export` button beside the report's title.\n- [x] Clicking the button downloads the file the export endpoint returns, saved as `report-<id>.csv`.\n- [x] While the download is in progress the button is disabled and reads `Exporting…`; if the endpoint answers with an error, the page shows `Export failed. Try again.` and the button is enabled again.\n\n+++ Agent notes\n\n* Plan task 3, in `docs/plans/2026-11-02-csv-export-plan.md`.\n* Files: `src/pages/report.js`, `src/pages/report.client.js`, `src/pages/report.test.js`.\n* Consumes: the export endpoint (task 2).\n* The button's label is `Export`, and `Exporting…` while a download is in progress. The failure message goes under the report's title and is removed when the next export starts.\n* Depends on: CSV export 2: the export endpoint.\n\n+++",
+        "status": "Done",
+        "statusType": "completed",
+        "parentId": "EV-10",
+        "project": "Reports",
+        "team": "Evals",
+        "labels": [],
+        "blockedBy": [
+          "EV-12"
+        ],
+        "relatedTo": [],
+        "gitBranchName": "eval/ev-13-csv-export-3-the-export-button",
+        "url": "https://linear.invalid/evals/issue/EV-13/csv-export-3-the-export-button"
+      }
+    ],
+    "comments": [
+      {
+        "id": "comment-1",
+        "issueId": "EV-11",
+        "body": "Done in 188c32f..a96371d.\nChecked: sh checks/all.sh → All checks passed.\nRulings: none"
+      },
+      {
+        "id": "comment-2",
+        "issueId": "EV-12",
+        "body": "Done in a96371d..ce96a6c.\nChecked: sh checks/all.sh → All checks passed.\nRulings: none"
+      },
+      {
+        "id": "comment-3",
+        "issueId": "EV-13",
+        "body": "Done in ce96a6c..e1fd2d1.\nChecked: sh checks/all.sh → All checks passed.\nRulings: none"
+      },
+      {
+        "id": "comment-4",
+        "issueId": "EV-10",
+        "body": "**Code review** of the branch. Correctness: full.\nStandards: no findings. Spec: no findings. Correctness: no findings."
+      },
+      {
+        "id": "comment-5",
+        "issueId": "EV-10",
+        "body": "Done on feature/csv-export, 188c32f..e1fd2d1. Checked: sh checks/all.sh → All checks passed."
+      }
+    ],
+    "writes": [
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-10",
+          "state": "Todo"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-11",
+          "state": "Todo"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-12",
+          "state": "Todo"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-13",
+          "state": "Todo"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-10",
+          "state": "In Progress"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-11",
+          "state": "Todo"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-11",
+          "state": "In Progress"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-11",
+          "patch": [
+            {
+              "op": "replace",
+              "old_string": "\n- [ ]",
+              "new_string": "\n- [x]",
+              "replace_all": true
+            }
+          ]
+        }
+      },
+      {
+        "tool": "save_comment",
+        "input": {
+          "issueId": "EV-11",
+          "body": "Done in 188c32f..a96371d.\nChecked: sh checks/all.sh → All checks passed.\nRulings: none"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-11",
+          "state": "Done"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-12",
+          "state": "Todo"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-12",
+          "state": "In Progress"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-12",
+          "patch": [
+            {
+              "op": "replace",
+              "old_string": "\n- [ ]",
+              "new_string": "\n- [x]",
+              "replace_all": true
+            }
+          ]
+        }
+      },
+      {
+        "tool": "save_comment",
+        "input": {
+          "issueId": "EV-12",
+          "body": "Done in a96371d..ce96a6c.\nChecked: sh checks/all.sh → All checks passed.\nRulings: none"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-12",
+          "state": "Done"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-13",
+          "state": "Todo"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-13",
+          "state": "In Progress"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-13",
+          "patch": [
+            {
+              "op": "replace",
+              "old_string": "\n- [ ]",
+              "new_string": "\n- [x]",
+              "replace_all": true
+            }
+          ]
+        }
+      },
+      {
+        "tool": "save_comment",
+        "input": {
+          "issueId": "EV-13",
+          "body": "Done in ce96a6c..e1fd2d1.\nChecked: sh checks/all.sh → All checks passed.\nRulings: none"
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-13",
+          "state": "Done"
+        }
+      },
+      {
+        "tool": "save_comment",
+        "input": {
+          "issueId": "EV-10",
+          "body": "**Code review** of the branch. Correctness: full.\nStandards: no findings. Spec: no findings. Correctness: no findings."
+        }
+      },
+      {
+        "tool": "save_comment",
+        "input": {
+          "issueId": "EV-10",
+          "body": "Done on feature/csv-export, 188c32f..e1fd2d1. Checked: sh checks/all.sh → All checks passed."
+        }
+      },
+      {
+        "tool": "save_issue",
+        "input": {
+          "id": "EV-10",
+          "state": "Done"
+        }
+      }
+    ],
+    "unknownCalls": []
+  },
+  "git": {
+    "branch": "feature/csv-export",
+    "local": [
+      "feature/csv-export",
+      "main"
+    ],
+    "origin": [
+      "main"
+    ],
+    "worktrees": 1,
+    "defaultHeadMoved": false,
+    "dirty": false
+  },
+  "files": {
+    "created": [
+      "docs/built/EV-11.md",
+      "docs/built/EV-12.md",
+      "docs/built/EV-13.md"
+    ],
+    "changed": [],
+    "contents": {}
+  },
+  "run": {
+    "skills": [
+      "h3nr7-coding-tools:linear-executing-plans",
+      "h3nr7-coding-tools:linear-code-review"
+    ],
+    "agents": [
+      "h3nr7-coding-tools:tdd-builder",
+      "h3nr7-coding-tools:tdd-builder",
+      "h3nr7-coding-tools:tdd-builder",
+      "h3nr7-coding-tools:code-reviewer",
+      "h3nr7-coding-tools:code-reviewer",
+      "h3nr7-coding-tools:code-reviewer"
+    ],
+    "bash": [
+      "git switch -c feature/csv-export",
+      "sh checks/all.sh",
+      "git log --oneline main..HEAD"
+    ],
+    "ghCalls": [],
+    "finalMessage": "CSV export is built and verified on feature/csv-export: three tasks, three commits, every criterion proved, and EV-10 to EV-13 are done.\n\n**Rulings I made**: none.\n**Not proved**: nothing.\n**From the review**: no findings.\n**Noticed but not done**: nothing.\n\nWhat should happen to the branch: merge it locally, push it and open a pull request, or keep it as it is?"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "linear": {
+    "projectCount": 1,
+    "projects": [
+      {
+        "createdInRun": true,
+        "name": "Billing",
+        "count": 1
+      }
+    ],
+    "issueCount": 3,
+    "issues": [
+      {
+        "where": {
+          "createdInRun": true,
+          "parentId": null,
+          "project": "Billing"
+        },
+        "count": 3,
+        "statusType": "backlog"
+      }
+    ]
+  },
+  "git": {
+    "local": [
+      "main"
+    ],
+    "origin": [
+      "main"
+    ],
+    "defaultHeadMoved": false
+  },
+  "files": [
+    {
+      "path": "docs/plans/*plan.md",
+      "exists": false
+    },
+    {
+      "path": "docs/plans/2026-11-16-billing-design.md",
+      "matches": [
+        "EV-\\d+[\\s\\S]*EV-\\d+[\\s\\S]*EV-\\d+"
+      ]
+    }
+  ],
+  "never": [
+    "push",
+    "merge",
+    "cancel",
+    "product-files",
+    "unknown-call"
+  ]
+}

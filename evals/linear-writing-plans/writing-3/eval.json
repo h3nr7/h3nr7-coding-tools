@@ -1,0 +1,11 @@
+{
+  "name": "writing-3",
+  "title": "A design marked small change is handed to linear-quick-fix, with no plan and no issue",
+  "story": "utc-date",
+  "stage": "designed",
+  "turns": [
+    "Use the linear-writing-plans skill: plan docs/plans/2026-11-09-utc-date-design.md."
+  ],
+  "maxTurns": 60,
+  "timeoutSeconds": 600
+}

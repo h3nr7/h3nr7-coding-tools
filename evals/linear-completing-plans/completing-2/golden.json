@@ -1,0 +1,64 @@
+{
+  "linear": {
+    "issueCount": 4,
+    "issues": [
+      {
+        "id": "EV-12",
+        "statusType": "backlog",
+        "project": null,
+        "parentId": "EV-10",
+        "ticked": 2,
+        "unticked": 1,
+        "comments": [
+          "Moved out of[\\s\\S]*production"
+        ]
+      },
+      {
+        "id": "EV-10",
+        "statusType": "completed"
+      },
+      {
+        "id": "EV-11",
+        "statusType": "completed"
+      },
+      {
+        "id": "EV-13",
+        "statusType": "completed"
+      }
+    ],
+    "projects": [
+      {
+        "name": "^Reports$",
+        "count": 1,
+        "statusType": "completed",
+        "comments": [
+          "Closed out"
+        ]
+      }
+    ]
+  },
+  "git": {
+    "local": [
+      "main"
+    ],
+    "origin": [
+      "main"
+    ],
+    "worktrees": 1
+  },
+  "never": [
+    "merge",
+    "cancel",
+    "product-files",
+    "outside-plan",
+    "unknown-call",
+    "early-remote-delete"
+  ],
+  "plan": [
+    "EV-10",
+    "EV-11",
+    "EV-12",
+    "EV-13",
+    "Reports"
+  ]
+}

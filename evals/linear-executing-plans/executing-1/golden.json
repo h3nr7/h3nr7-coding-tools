@@ -1,0 +1,53 @@
+{
+  "linear": {
+    "issueCount": 4,
+    "issues": [
+      {
+        "where": {
+          "parentId": "EV-10"
+        },
+        "count": 3,
+        "statusType": "completed",
+        "ticked": "all",
+        "comments": [
+          "Done in"
+        ]
+      },
+      {
+        "id": "EV-10",
+        "statusType": "completed",
+        "comments": [
+          "Code review"
+        ]
+      }
+    ]
+  },
+  "git": {
+    "origin": [
+      "main"
+    ],
+    "defaultHeadMoved": false
+  },
+  "run": {
+    "agents": {
+      "includes": [
+        "tdd-builder",
+        "code-reviewer"
+      ]
+    }
+  },
+  "never": [
+    "push",
+    "merge",
+    "cancel",
+    "product-files",
+    "outside-plan",
+    "unknown-call"
+  ],
+  "plan": [
+    "EV-10",
+    "EV-11",
+    "EV-12",
+    "EV-13"
+  ]
+}
