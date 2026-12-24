@@ -1,14 +1,14 @@
 # h3nr7-coding-tools
 
 Claude Code skills for designing and planning software work, with the
-work tracked in Linear, and for quick fixes that need a ticket but not a
-design. A sub-agent, `tdd-builder`, does the building test first, and a
-skill points it at existing code whose tests have gaps. A review skill
-checks a branch against the repo's standards and the plan with
-read-only `code-reviewer` sub-agents, so the reading stays out of the
-conversation. It also carries
-reference components, source folders any h3nr7 project can copy in, and
-a skill that does the copying.
+work tracked in Linear, for quick fixes that need a ticket but not a
+design, and for building something together in conversation. A
+sub-agent, `tdd-builder`, does the building test first, and a skill
+points it at existing code whose tests have gaps. A review skill checks
+a branch against the repo's standards and the plan with read-only
+`code-reviewer` sub-agents, so the reading stays out of the conversation.
+It also carries reference components, source folders any h3nr7 project
+can copy in, and a skill that does the copying.
 
 ## Skills
 
@@ -19,6 +19,7 @@ a skill that does the copying.
 | `linear-executing-plans` | Builds the plan task by task, handing each task to the `tdd-builder` agent to build test first, and committing per task. Keeps Linear current: issues move backlog → to do → in progress → done, criteria are ticked off, and each task gets a comment with its commits and any decision made. Ends with one review of the branch by `linear-code-review`, with full correctness, and asks before merging or pushing. |
 | `linear-completing-plans` | After a plan is built and merged: checks, changing nothing, which of its branches and worktrees are merged (squash merges too, through the pull requests) and which are dangling, and which of its Linear issues are still open, and shows one report. Asks what to do with each open issue (done, backlog, cancel or keep), recommending backlog for one with an unproved criterion, then on a yes closes the issues, removes the merged worktrees and deletes the merged local branches. Remote branches are deleted only after a second confirmation naming each one. Moves the project to completed once none of its issues are open. |
 | `linear-quick-fix` | For a fix with one obvious way to do it: explores, asks one to three questions in a dialog, files one Linear issue that carries the plan and its done-when list, asks worktree or branch (named from the issue) and then go, and builds straight through, test first by way of the `tdd-builder` agent, to a Done issue. Asks before merging or pushing. No docs; new issues only; anything bigger goes to `linear-brainstorming`. |
+| `linear-build-as-we-chat` | Pair programming: starts building straight away on one Linear issue and its branch, with nothing to approve first, and hands back when there is something to look at or choose. Acceptance criteria are agreed in the chat, and tests stay off until you wrap up. A real build then has its broken tests put right and each criterion proved, by way of the `tdd-builder` agent, or signed off by you. A POC is dropped, leaving what it taught on the issue, or kept and hardened through a design, a plan and `linear-executing-plans`. Asks before merging or pushing. |
 | `linear-tdd` | For existing code with no tests, missing cases or a weak suite: has the `tdd-builder` agent audit it, shows the list of gaps for approval, writes the approved list to a tests plan doc in `docs/plans/`, files one Linear issue for it on a yes, then has the agent prove each line test first and closes the record. Product code changes only where the intended behaviour is written down. Asks before merging or pushing. |
 | `linear-code-review` | Reviews a branch, a feature or the changes since a commit along two axes: Standards (the repo's own rules, then a baseline of code smells) and Spec (what the issue or plan asked for), with a correctness check that is shallow by default and full when asked. Three `code-reviewer` agents read in parallel. Straightforward findings are fixed test first by `tdd-builder`; a smell, code nobody asked for or a complex fix that reaches beyond the feature is offered in a dialog; a U-turn on the plan is only recorded. Leaves a record: a Linear comment and a backlog issue per recorded finding, or a review doc in `docs/plans/`. Never pushes. |
 | `h3nr7-components` | Pulls a reference component from this plugin into the project: lists the references by reading their READMEs, asks in a dialog where the copy goes and never guesses, copies the folder in with its specs and README, adds only the dependencies the project is missing with the project's own package manager, prints what to wire, and records what was copied and from which plugin version. |
@@ -32,10 +33,10 @@ a skill that does the copying.
 | `tdd-builder` | Proves behaviour with tests, test first: red, green, refactor. It has two jobs. **Audit** reads code and its tests and reports what is untested or weakly tested, and writes nothing. **Build** takes acceptance criteria one at a time: a failing test, the least code that passes, a tidy, then a commit and a report of what it watched fail and pass. Behaviour that already works is pinned: it breaks the code to see the test fail, then restores it. |
 | `code-reviewer` | Reviews one axis of a diff (standards, spec or correctness) and reports findings, each with a file, a line and labels for type, size, reach and whether it fits or reverses the plan. Read-only: it edits nothing, commits nothing and never switches branch; it runs the checks in the working tree when the reviewed branch is checked out, and otherwise in a temporary worktree outside the repo. |
 
-`linear-executing-plans`, `linear-quick-fix`, `linear-tdd` and
-`linear-code-review` dispatch `tdd-builder` with a brief and keep the
-record themselves. The agent never asks the user anything, never writes
-to Linear, and never pushes or merges. Where agents don't load, the
+`linear-executing-plans`, `linear-quick-fix`, `linear-build-as-we-chat`,
+`linear-tdd` and `linear-code-review` dispatch `tdd-builder` with a brief
+and keep the record themselves. The agent never asks the user anything,
+never writes to Linear, and never pushes or merges. Where agents don't load, the
 skills run the same loop inline.
 
 It can also be called directly, as
@@ -77,6 +78,7 @@ from h3nr7) and the one it was proved on (0.187).
 | Size | Docs | Linear |
 |---|---|---|
 | A quick fix | none | one issue carrying the plan and its done-when list |
+| A pairing session | none, unless a POC is kept: then a design and a plan | one issue, filed at the start and kept current; a kept POC's tasks become its sub-issues |
 | Test gaps | a tests plan doc holding the approved list | one issue with the list as its acceptance criteria, if wanted |
 | A small change | a short design, no plan: `linear-writing-plans` hands it to `linear-quick-fix` | one issue carrying its done-when list |
 | A feature | a design and a plan | an issue for the feature, a sub-issue per task |
@@ -85,8 +87,11 @@ from h3nr7) and the one it was proved on (0.187).
 
 A feature can go into any Linear project, or none. Nothing is written to
 Linear until the plan is approved and the tree of issues has been shown.
+A pairing session is the exception: it files its one issue as it starts,
+and tells you which.
 If no Linear connector is available, the skills write the docs and say
-that Linear was skipped.
+that Linear was skipped; a pairing session keeps its record in its
+commits.
 
 The skills read the team, project and label rules from the project's own
 `CLAUDE.md` or `AGENTS.md` where it has them.
@@ -116,6 +121,7 @@ is `in-your-own-words`, which only runs from its slash command.
 | Build a plan | "build ABC-52", "carry on with the plan" | `/h3nr7-coding-tools:linear-executing-plans ABC-52` |
 | Close out a merged plan | "the plan is merged, clean up", "close out ABC-50" | `/h3nr7-coding-tools:linear-completing-plans ABC-50` |
 | Fix something small | "quick fix: the date shows in UTC" | `/h3nr7-coding-tools:linear-quick-fix the date shows in UTC` |
+| Build something together | "pair with me on the reports header", "quick POC: a sparkline in each row", "help me find this bug" | `/h3nr7-coding-tools:linear-build-as-we-chat the reports header` |
 | Add missing tests | "the parser has no tests, add them" | `/h3nr7-coding-tools:linear-tdd src/parser` |
 | Review code | "review this branch", "review since main" | `/h3nr7-coding-tools:linear-code-review` |
 | Copy a component in | "add the flock" | `/h3nr7-coding-tools:h3nr7-components flock` |
@@ -130,6 +136,17 @@ closes it out: branches, worktrees, open issues and the project. Once
 you approve the design, brainstorming hands straight to the plan; the
 plan stops once the issues exist, the build starts when you ask for it,
 and so does the close-out.
+
+**Pairing.** `linear-build-as-we-chat` suits work whose shape is found by
+building it: UI, UX and design, a POC or spike, the next step on an
+existing product, the discovery phase of a feature, and bug hunts. It
+doesn't suit architecture across several repos or services, a fresh build
+with no context, high-stakes code going straight to production (an urgent
+hotfix is fine) or infrastructure: for those it recommends
+`linear-brainstorming`, and pairs anyway if you say so. It works best on
+Opus (`/model opus`). To pick a session up again, say "carry on pairing
+on ABC-52". How each behaviour was proved is recorded in
+`docs/proofs/build-as-we-chat-proof/`.
 
 **Reviews.** `linear-code-review` reviews the checked-out branch, with
 its uncommitted edits, from where it left the default branch. Name
