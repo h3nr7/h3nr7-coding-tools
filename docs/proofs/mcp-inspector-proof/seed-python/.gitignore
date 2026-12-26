@@ -1,0 +1,3 @@
+tools/mcp-inspector/node_modules
+tools/mcp-inspector/pnpm-lock.yaml
+__pycache__

@@ -427,8 +427,34 @@ Where the build differs from the sections above, the build is right:
   the loose listings).
 - The fixtures are one server with a `FAULT` switch, not one file per
   fault.
-- Proof runs 1 to 4 are recorded; run 5 (the skills in a nested
+- Proof runs 1 to 5 are recorded; run 6 (the skills in a nested
   `claude --plugin-dir` session) is not yet run.
+
+## Scope change: any server language (2026-12-18)
+
+After the first build, the user widened the scope: the inspector can be
+used on a codebase in any language; the kit itself is always TypeScript
+on Node. This replaces "TypeScript only" in the goals, non-goals,
+constraints and decisions above.
+
+- The kit already spoke to any stdio server; nothing in the engine
+  changed.
+- `mcp-inspect.json` is found by looking in the working directory and
+  each folder above it, and the server starts in the file's folder (or
+  its `cwd`, relative to the file). That lets the kit run from its own
+  folder.
+- In a Node project the kit is copied beside the code, as before. In any
+  other, it lives in `tools/mcp-inspector/` (the user can name another)
+  with its own `package.json`, scripts `inspect` and `e2e`, and its own
+  `node_modules`; nothing is added at the project root but
+  `mcp-inspect.json` and a `.gitignore` line. E2E specs live in
+  `tools/mcp-inspector/e2e/` and run apart from the project's own tests.
+- CI needs Node 22+ beside the server's own runtime.
+- `mcp-inspector` and `linear-writing-plans` accept any stdio server,
+  and decline only HTTP/SSE-only servers.
+- Proved on a Python server (`seed-python/`, the `mcp` package 2.3.0's
+  `MCPServer`): every mode catches both seeded faults, and the kit's
+  specs pass from the side folder.
 
 ## Left to the builder
 
