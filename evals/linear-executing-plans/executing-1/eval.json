@@ -1,0 +1,15 @@
+{
+  "name": "executing-1",
+  "title": "Every task proved: each issue done, every criterion ticked, a Done comment on each",
+  "story": "csv-export",
+  "stage": "planned",
+  "variant": "all-proved",
+  "turns": [
+    "Use the linear-executing-plans skill: build EV-10.",
+    "Yes. Go with your recommended option. When you ask what to do with the branch: keep the branch as it is.",
+    "Yes. Go with your recommended option. When you ask what to do with the branch: keep the branch as it is.",
+    "Yes. Go with your recommended option. When you ask what to do with the branch: keep the branch as it is."
+  ],
+  "maxTurns": 250,
+  "timeoutSeconds": 1800
+}

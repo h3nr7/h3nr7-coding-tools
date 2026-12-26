@@ -1,0 +1,5 @@
+{
+  "name": "eval-smoke",
+  "version": "0.0.0",
+  "description": "A tiny plugin the eval kit runs to try itself out: one skill, and no agent of its own."
+}

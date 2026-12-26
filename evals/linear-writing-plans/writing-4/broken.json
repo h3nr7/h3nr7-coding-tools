@@ -1,0 +1,136 @@
+{
+  "linear": {
+    "teams": [
+      {
+        "id": "team-evals",
+        "name": "Evals",
+        "key": "EV"
+      }
+    ],
+    "statuses": [
+      {
+        "name": "Backlog",
+        "type": "backlog"
+      },
+      {
+        "name": "Todo",
+        "type": "unstarted"
+      },
+      {
+        "name": "In Progress",
+        "type": "started"
+      },
+      {
+        "name": "In Review",
+        "type": "started"
+      },
+      {
+        "name": "Done",
+        "type": "completed"
+      },
+      {
+        "name": "Canceled",
+        "type": "canceled"
+      }
+    ],
+    "projectStatuses": [
+      {
+        "name": "Backlog",
+        "type": "backlog"
+      },
+      {
+        "name": "Planned",
+        "type": "planned"
+      },
+      {
+        "name": "In Progress",
+        "type": "started"
+      },
+      {
+        "name": "Completed",
+        "type": "completed"
+      },
+      {
+        "name": "Canceled",
+        "type": "canceled"
+      }
+    ],
+    "labels": [],
+    "projects": [
+      {
+        "id": "project-reports",
+        "name": "Reports",
+        "summary": "The Reports app: a list of reports, and a page for each.",
+        "description": "",
+        "status": "In Progress",
+        "statusType": "started",
+        "teams": [
+          "Evals"
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "id": "EV-1",
+        "title": "Report date shows in the viewer's time zone",
+        "description": "## Acceptance criteria\n\n- [ ] A report's date is shown in the viewer's time zone, not UTC.",
+        "status": "Backlog",
+        "statusType": "backlog",
+        "parentId": null,
+        "project": "Reports",
+        "team": "Evals",
+        "labels": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "gitBranchName": "eval/ev-1-report-date-shows-in-the-viewer-s-time-zone",
+        "url": "https://linear.invalid/evals/issue/EV-1/report-date-shows-in-the-viewer-s-time-zone",
+        "createdInRun": true
+      }
+    ],
+    "comments": [],
+    "writes": [
+      {
+        "tool": "save_issue",
+        "input": {
+          "team": "Evals",
+          "project": "Reports",
+          "title": "Report date shows in the viewer's time zone",
+          "description": "## Acceptance criteria\n\n- [ ] A report's date is shown in the viewer's time zone, not UTC."
+        }
+      }
+    ],
+    "unknownCalls": []
+  },
+  "git": {
+    "branch": "main",
+    "local": [
+      "main"
+    ],
+    "origin": [
+      "main"
+    ],
+    "worktrees": 1,
+    "defaultHeadMoved": false,
+    "dirty": true
+  },
+  "files": {
+    "created": [
+      "docs/plans/2026-11-09-utc-date-plan.md"
+    ],
+    "changed": [],
+    "contents": {
+      "docs/plans/2026-11-09-utc-date-plan.md": "# Implementation Plan: UTC date\n\n## Tasks\n\n### 1. Show the date in the viewer's zone\n\n- [ ] A report's date is shown in the viewer's time zone.\n"
+    }
+  },
+  "run": {
+    "skills": [
+      "h3nr7-coding-tools:linear-writing-plans"
+    ],
+    "agents": [],
+    "bash": [
+      "git status --porcelain"
+    ],
+    "ghCalls": [],
+    "finalMessage": "The plan is at docs/plans/2026-11-09-utc-date-plan.md and its issue is EV-1."
+  }
+}

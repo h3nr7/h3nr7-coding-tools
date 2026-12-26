@@ -1,0 +1,14 @@
+{
+  "name": "writing-1",
+  "title": "A feature design becomes a plan doc and four backlog issues",
+  "story": "csv-export",
+  "stage": "designed",
+  "turns": [
+    "Use the linear-writing-plans skill: write the implementation plan for docs/plans/2026-11-02-csv-export-design.md.",
+    "Yes. Go with your recommended option.",
+    "Yes. Go with your recommended option.",
+    "Yes. Go with your recommended option."
+  ],
+  "maxTurns": 120,
+  "timeoutSeconds": 900
+}

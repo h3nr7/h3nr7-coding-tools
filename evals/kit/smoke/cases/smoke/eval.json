@@ -1,0 +1,9 @@
+{
+  "name": "smoke",
+  "title": "the kit, end to end, on a tiny plugin",
+  "story": "smoke",
+  "stage": "ready",
+  "turns": ["Run the smoke skill on EV-1.", "Yes."],
+  "maxTurns": 30,
+  "timeoutSeconds": 300
+}

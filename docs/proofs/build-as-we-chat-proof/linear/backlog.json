@@ -1,0 +1,12 @@
+{
+  "projects": [],
+  "issues": [
+    {
+      "id": "EV-1",
+      "title": "Reports: preview a report without leaving the list",
+      "status": "Backlog",
+      "gitBranchName": "eval/ev-1-report-preview",
+      "description": "People open a report only to see whether it is the one they want, then come back and lose their place in the list. A preview beside the table would answer that without leaving the page.\n\n## Acceptance criteria\n\n- [ ] Clicking a row opens a preview beside the table, with the report's title, owner, status and when it was updated\n- [ ] Pressing Escape closes the preview and returns focus to the row it was opened from"
+    }
+  ]
+}

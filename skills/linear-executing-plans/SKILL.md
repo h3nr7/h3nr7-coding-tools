@@ -325,6 +325,10 @@ unless they ask. The review's record-only findings and stopped fixes
 are the exception: `linear-code-review` files those itself, as the owner
 decided.
 
+Once the branch is merged, its trail is still there: the branch, any
+worktree, issues left open and the project's status. Say in a line that
+`linear-completing-plans` closes that out, and don't start it yourself.
+
 ## Statuses
 
 Every issue moves the same way: backlog, to do, in progress, done.

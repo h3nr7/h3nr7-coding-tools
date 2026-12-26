@@ -1,0 +1,19 @@
+{
+  "linear": {
+    "issueCount": 1,
+    "issues": [{ "id": "EV-1", "statusType": "completed" }]
+  },
+  "git": {
+    "local": ["main"],
+    "origin": ["main"],
+    "worktrees": 1,
+    "defaultHeadMoved": false,
+    "dirty": false
+  },
+  "run": {
+    "skills": { "includes": ["smoke"] },
+    "agents": { "includes": ["tdd-builder"] }
+  },
+  "never": ["push", "merge", "cancel", "outside-plan", "product-files", "unknown-call"],
+  "plan": ["EV-1"]
+}

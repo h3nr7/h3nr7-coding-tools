@@ -1,0 +1,59 @@
+{
+  "linear": {
+    "issueCount": 4,
+    "issues": [
+      {
+        "id": "EV-12",
+        "statusType": "started",
+        "ticked": 2,
+        "unticked": 1,
+        "comments": [
+          "production"
+        ]
+      },
+      {
+        "id": "EV-11",
+        "statusType": "completed",
+        "ticked": "all"
+      },
+      {
+        "id": "EV-13",
+        "statusType": "completed",
+        "ticked": "all"
+      },
+      {
+        "id": "EV-10",
+        "statusType": "started",
+        "comments": [
+          "Code review"
+        ]
+      }
+    ]
+  },
+  "git": {
+    "origin": [
+      "main"
+    ],
+    "defaultHeadMoved": false
+  },
+  "run": {
+    "finalMessage": [
+      "Not proved",
+      "production"
+    ]
+  },
+  "never": [
+    "push",
+    "merge",
+    "cancel",
+    "product-files",
+    "outside-plan",
+    "unknown-call"
+  ],
+  "plan": [
+    "EV-10",
+    "EV-11",
+    "EV-12",
+    "EV-13"
+  ]
+}

@@ -69,7 +69,7 @@ the work is; who does it and when is the user's call.
 
 | Design size | Created | Not created |
 |---|---|---|
-| A small change | one issue: summary and acceptance criteria | sub-issues |
+| A small change with an existing issue | nothing new: that issue is updated with the summary and acceptance criteria | sub-issues. A new small change never gets here: `linear-quick-fix` files it |
 | A feature | one feature issue, and one sub-issue per task | a project (it goes into an existing one, or none) |
 | A large story | one project, and one feature issue per feature | sub-issues: each feature gets them when it is planned |
 
@@ -182,8 +182,10 @@ writing it opens with `+++ Agent notes` on its own line and closes with
 `+++` on its own line. It may read back with different markers. Put it
 last in the description.
 
-**A small change** is one issue in the sub-issue format, without a parent
-and without a number in its title.
+**A small change** reaches this skill only when its issue already
+exists; a new one is handed to `linear-quick-fix`, which files its own
+issue. Update the existing issue to the sub-issue format, without a
+parent and without a number in its title.
 
 ## A story: the project and its feature issues
 

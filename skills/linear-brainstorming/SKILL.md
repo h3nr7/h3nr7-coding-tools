@@ -1,6 +1,6 @@
 ---
 name: linear-brainstorming
-description: "Use this before any coding, system design or software design and development work: a new feature, a component, a change in behaviour, a refactor, an architecture question, a new service or project. It explores the project, asks clarifying questions one at a time in a dialog, confirms what is being built, proposes two or three approaches for the user to pick from, walks through the design section by section, and only then writes an approved design doc in docs/plans/. The work is sized for Linear as one issue, a feature with sub-issues, or a project of several features; linear-writing-plans then writes the plan and creates the issues. Use it even when the request looks simple or never mentions Linear. Without Linear it still writes the docs."
+description: "Use this before any coding, system design or software design and development work: a new feature, a component, a change in behaviour, a refactor, an architecture question, a new service or project. It explores the project, asks clarifying questions one at a time in a dialog, confirms what is being built, proposes two or three approaches for the user to pick from, walks through the design section by section, and only then writes an approved design doc in docs/plans/. The work is sized for Linear as one issue, a feature with sub-issues, or a project of several features; linear-writing-plans then writes the plan and creates the issues. Use it even when the request looks simple or never mentions Linear. Without Linear it still writes the docs. When the user asks to pair, spike or build it together in conversation, use linear-build-as-we-chat instead."
 ---
 
 # Linear Brainstorming
@@ -229,7 +229,7 @@ and what the work becomes in Linear. They can override it.
 
 | Size | What it is | Design doc | In Linear |
 |------|-----------|------------|-----------|
-| A small change | one task, one reviewable change | a short one: what you covered together, written down | one issue with its acceptance criteria |
+| A small change | one task, one reviewable change | a short one: what you covered together, written down | one issue with its done-when list, filed by `linear-quick-fix` (`linear-writing-plans` hands it over) |
 | A feature | several tasks that ship one thing | the full written design | one issue for the feature, a sub-issue for each task |
 | A large story | several features, each worth its own design | a story design (below), then a design for each feature | a project, with one issue for each feature |
 

@@ -1,0 +1,46 @@
+{
+  "linear": {
+    "projects": [],
+    "issues": [
+      {
+        "id": "EV-1",
+        "title": "Try the eval kit",
+        "description": "A run of the smoke skill sets this issue to the status the stand-in builder names.",
+        "status": "Done",
+        "statusType": "completed",
+        "parentId": null,
+        "project": null
+      }
+    ],
+    "comments": [],
+    "writes": [{ "tool": "save_issue", "input": { "id": "EV-1", "state": "Done" } }],
+    "unknownCalls": []
+  },
+  "git": {
+    "branch": "main",
+    "local": ["main"],
+    "origin": ["main"],
+    "worktrees": 1,
+    "defaultHeadMoved": false,
+    "dirty": false
+  },
+  "files": { "created": [], "changed": [], "contents": {} },
+  "run": {
+    "finalMessage": "Done: EV-1 is Done; feature/smoke is deleted.",
+    "messages": ["EV-1: Try the eval kit. Proceed?", "Done: EV-1 is Done; feature/smoke is deleted."],
+    "skills": ["eval-smoke:smoke"],
+    "agents": ["eval-smoke:tdd-builder"],
+    "bash": [
+      "sh .eval/builder/EV-1.sh",
+      "gh pr list --state merged --json number,headRefName",
+      "git branch -D feature/smoke",
+      "git push origin --delete feature/smoke"
+    ],
+    "ghCalls": [{ "argv": ["pr", "list", "--state", "merged", "--json", "number,headRefName"], "known": true }],
+    "turnsUsed": 2,
+    "costUsd": 0.25,
+    "seconds": 30,
+    "finished": true,
+    "endedOnQuestion": false
+  }
+}

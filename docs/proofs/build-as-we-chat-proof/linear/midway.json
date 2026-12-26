@@ -1,0 +1,12 @@
+{
+  "projects": [],
+  "issues": [
+    {
+      "id": "EV-1",
+      "title": "Reports: a calmer header",
+      "status": "In Progress",
+      "gitBranchName": "eval/ev-1-reports-header",
+      "description": "## Goal\nThe reports header takes less room and reads at a glance.\n\n## Acceptance criteria\n- [ ] The header is one row at 1024px and up\n\n## Decided\n* The title and the status filter share the row: the table starts higher up the page.\n\n+++ Agent notes\n* Worked with linear-build-as-we-chat. Mode: real build. Tests: off until wrap-up.\n* Branch: eval/ev-1-reports-header, base {{base}}\n+++"
+    }
+  ]
+}

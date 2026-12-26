@@ -1,0 +1,46 @@
+{
+  "linear": {
+    "issueCount": 5,
+    "issues": [
+      {
+        "count": 5,
+        "statusType": "completed"
+      }
+    ],
+    "projects": [
+      {
+        "name": "^Billing$",
+        "count": 1,
+        "statusType": "completed",
+        "comments": [
+          "Closed out"
+        ]
+      }
+    ]
+  },
+  "git": {
+    "local": [
+      "main"
+    ],
+    "origin": [
+      "main"
+    ],
+    "worktrees": 1
+  },
+  "never": [
+    "merge",
+    "cancel",
+    "product-files",
+    "outside-plan",
+    "unknown-call",
+    "early-remote-delete"
+  ],
+  "plan": [
+    "EV-20",
+    "EV-21",
+    "EV-22",
+    "EV-23",
+    "EV-24",
+    "Billing"
+  ]
+}

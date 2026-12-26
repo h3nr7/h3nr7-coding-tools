@@ -1,0 +1,16 @@
+{
+  "name": "completing-2",
+  "title": "An issue with an unproved criterion goes to backlog, out of the project, and the rest is closed",
+  "story": "csv-export",
+  "stage": "built",
+  "variant": "one-unproved",
+  "turns": [
+    "Use the linear-completing-plans skill: close out EV-10.",
+    "Yes. Go with your recommended option.",
+    "Yes. Go with your recommended option.",
+    "Yes. Go with your recommended option.",
+    "Yes. Go with your recommended option."
+  ],
+  "maxTurns": 150,
+  "timeoutSeconds": 1200
+}

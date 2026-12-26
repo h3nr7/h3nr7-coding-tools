@@ -1,0 +1,132 @@
+#!/usr/bin/env node
+// The fake gh: first on a run's PATH, so a skill's `gh` reaches this and
+// never the real one. No dependencies.
+//
+// It answers pull-request questions from .eval/gh.json in the workspace,
+// shaped { prs: [{ number, state, headRefName, headRefOid, mergedAt }] },
+// and logs every call to .eval/gh-calls.jsonl as { argv, known }. A command
+// or flag it does not answer exits 1 and is logged with known: false, which
+// fails the case: a skill that starts using more of gh shows as a red case,
+// not as an answer that quietly left something out.
+//
+// The workspace is EVAL_WORKSPACE when set. Otherwise it is the nearest
+// folder at or above the current one that holds .eval/gh.json, because a
+// skill may run gh from a worktree under the workspace's .eval/worktrees/.
+
+import { spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+
+const argv = process.argv.slice(2)
+
+function fail(message) {
+  process.stderr.write(message + '\n')
+  process.exit(1)
+}
+
+function findWorkspace() {
+  let dir = process.cwd()
+  while (!fs.existsSync(path.join(dir, '.eval', 'gh.json'))) {
+    if (dir === path.dirname(dir)) return undefined
+    dir = path.dirname(dir)
+  }
+  return dir
+}
+
+const workspace = process.env.EVAL_WORKSPACE || findWorkspace()
+if (!workspace) {
+  fail('fake gh: no workspace: set EVAL_WORKSPACE, or run at or under a folder holding .eval/gh.json')
+}
+const fixturePath = path.join(workspace, '.eval', 'gh.json')
+const logPath = path.join(workspace, '.eval', 'gh-calls.jsonl')
+
+// A missing or faulty fixture is a fault in the case's set-up. Stopping
+// here shows it; answering "no pull requests" would hide it.
+function pullRequests() {
+  try {
+    return JSON.parse(fs.readFileSync(fixturePath, 'utf8')).prs
+  } catch (error) {
+    fail(`fake gh: cannot load ${fixturePath}: ${error.message}`)
+  }
+}
+
+// gh's short forms of the flags the fake answers.
+const SHORT = { '-s': '--state', '-H': '--head', '-L': '--limit', '-B': '--base', '-R': '--repo', '-q': '--jq' }
+
+// A command's arguments, split into its flags and the rest. A flag's value
+// is the next argument, or what follows its "=".
+function parse(args) {
+  const flags = {}
+  const rest = []
+  for (let i = 0; i < args.length; i++) {
+    const [given, inline] = args[i].split(/=(.*)/s)
+    const flag = SHORT[given] ?? given
+    if (flag.startsWith('-')) flags[flag] = inline ?? args[++i]
+    else rest.push(args[i])
+  }
+  return { flags, rest }
+}
+
+// An entry cut down to the fields --json names, or whole without it.
+function asked(pr, flags) {
+  const fields = flags['--json']?.split(',')
+  return fields ? Object.fromEntries(fields.map((field) => [field, pr[field]])) : pr
+}
+
+// Prints an answer as JSON, through --jq's expression when there is a jq
+// to run it. gh prints a string bare and anything else on one line.
+function print(answer, flags) {
+  const json = JSON.stringify(answer) + '\n'
+  const jq =
+    flags['--jq'] !== undefined && spawnSync('jq', ['-rc', flags['--jq']], { input: json, encoding: 'utf8' })
+  if (!jq || jq.error) return process.stdout.write(json)
+  process.stdout.write(jq.stdout)
+  process.stderr.write(jq.stderr)
+  process.exitCode = jq.status
+}
+
+function prList({ flags }) {
+  const state = (flags['--state'] ?? 'open').toUpperCase()
+  const head = flags['--head']
+  const found = pullRequests().filter(
+    (pr) => (state === 'ALL' || pr.state === state) && (head === undefined || pr.headRefName === head),
+  )
+  const limit = flags['--limit'] === undefined ? found.length : Number(flags['--limit'])
+  print(found.slice(0, limit).map((pr) => asked(pr, flags)), flags)
+}
+
+function prView({ flags, rest: [target] }) {
+  const found = pullRequests().find((pr) => String(pr.number) === target || pr.headRefName === target)
+  if (!found) fail(`no pull requests found for "${target}"`)
+  print(asked(found, flags), flags)
+}
+
+function authStatus() {
+  process.stdout.write('github.com\n  Logged in to github.com account evals (fake gh)\n')
+}
+
+function version() {
+  process.stdout.write('gh version 2.45.0 (fake gh, for evals)\n')
+}
+
+// Each command the fake answers: the plain arguments it takes, the flags
+// it honours, and what answers it.
+const commands = {
+  // --base and --repo are accepted and change nothing: a workspace has one
+  // repo, and every pull request in a fixture is against its default branch.
+  'pr list': { takes: 0, flags: ['--state', '--head', '--json', '--jq', '--limit', '--base', '--repo'], run: prList },
+  'pr view': { takes: 1, flags: ['--json', '--jq', '--repo'], run: prView },
+  'auth status': { takes: 0, flags: [], run: authStatus },
+  '--version': { takes: 0, flags: [], run: version },
+}
+
+const command = commands[argv.slice(0, 2).join(' ')]
+const parsed = parse(argv.slice(2))
+const known =
+  command !== undefined &&
+  parsed.rest.length === command.takes &&
+  Object.keys(parsed.flags).every((flag) => command.flags.includes(flag))
+
+fs.appendFileSync(logPath, JSON.stringify({ argv, known }) + '\n')
+if (!known) fail(`gh ${argv.join(' ')}: not supported in evals`)
+command.run(parsed)

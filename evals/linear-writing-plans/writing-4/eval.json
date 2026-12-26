@@ -1,0 +1,11 @@
+{
+  "name": "writing-4",
+  "title": "A bug fix with no design is handed to linear-quick-fix, with no plan and no issue",
+  "story": "utc-date",
+  "stage": "bare",
+  "turns": [
+    "Use the linear-writing-plans skill. Plan a fix: the report date shows in UTC, it should show in the viewer's time zone."
+  ],
+  "maxTurns": 60,
+  "timeoutSeconds": 600
+}

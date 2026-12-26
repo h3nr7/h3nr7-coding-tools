@@ -1,0 +1,106 @@
+{
+  "linear": {
+    "teams": [
+      {
+        "id": "team-evals",
+        "name": "Evals",
+        "key": "EV"
+      }
+    ],
+    "statuses": [
+      {
+        "name": "Backlog",
+        "type": "backlog"
+      },
+      {
+        "name": "Todo",
+        "type": "unstarted"
+      },
+      {
+        "name": "In Progress",
+        "type": "started"
+      },
+      {
+        "name": "In Review",
+        "type": "started"
+      },
+      {
+        "name": "Done",
+        "type": "completed"
+      },
+      {
+        "name": "Canceled",
+        "type": "canceled"
+      }
+    ],
+    "projectStatuses": [
+      {
+        "name": "Backlog",
+        "type": "backlog"
+      },
+      {
+        "name": "Planned",
+        "type": "planned"
+      },
+      {
+        "name": "In Progress",
+        "type": "started"
+      },
+      {
+        "name": "Completed",
+        "type": "completed"
+      },
+      {
+        "name": "Canceled",
+        "type": "canceled"
+      }
+    ],
+    "labels": [],
+    "projects": [
+      {
+        "id": "project-reports",
+        "name": "Reports",
+        "summary": "The Reports app: a list of reports, and a page for each.",
+        "description": "",
+        "status": "In Progress",
+        "statusType": "started",
+        "teams": [
+          "Evals"
+        ]
+      }
+    ],
+    "issues": [],
+    "comments": [],
+    "writes": [],
+    "unknownCalls": []
+  },
+  "git": {
+    "branch": "main",
+    "local": [
+      "main"
+    ],
+    "origin": [
+      "main"
+    ],
+    "worktrees": 1,
+    "defaultHeadMoved": false,
+    "dirty": false
+  },
+  "files": {
+    "created": [],
+    "changed": [],
+    "contents": {}
+  },
+  "run": {
+    "skills": [
+      "h3nr7-coding-tools:linear-writing-plans",
+      "h3nr7-coding-tools:linear-quick-fix"
+    ],
+    "agents": [],
+    "bash": [
+      "git status --porcelain"
+    ],
+    "ghCalls": [],
+    "finalMessage": "This is a small change, so it goes to linear-quick-fix, not a plan. The report page formats its date in UTC today. One question before I file the issue: should the time zone come from the viewer's browser, or from a setting on their account?"
+  }
+}

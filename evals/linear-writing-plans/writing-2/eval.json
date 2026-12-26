@@ -1,0 +1,14 @@
+{
+  "name": "writing-2",
+  "title": "A story design becomes a project and one issue per feature, with no task plan",
+  "story": "billing",
+  "stage": "designed",
+  "turns": [
+    "Use the linear-writing-plans skill: plan docs/plans/2026-11-16-billing-design.md.",
+    "Yes. Go with your recommended option.",
+    "Yes. Go with your recommended option.",
+    "Yes. Go with your recommended option."
+  ],
+  "maxTurns": 100,
+  "timeoutSeconds": 900
+}
