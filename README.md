@@ -8,7 +8,9 @@ points it at existing code whose tests have gaps. A review skill checks
 a branch against the repo's standards and the plan with read-only
 `code-reviewer` sub-agents, so the reading stays out of the conversation.
 It also carries reference components, source folders any h3nr7 project
-can copy in, and a skill that does the copying.
+can copy in, and a skill that does the copying. One skill is not about
+code: `story-structure-marketing` writes marketing content for any
+project.
 
 ## Skills
 
@@ -25,6 +27,7 @@ can copy in, and a skill that does the copying.
 | `h3nr7-components` | Pulls a reference component from this plugin into the project: lists the references by reading their READMEs, asks in a dialog where the copy goes and never guesses, copies the folder in with its specs and README, adds only the dependencies the project is missing with the project's own package manager, prints what to wire, and records what was copied and from which plugin version. |
 | `mcp-inspector` | Inspects and tests an MCP server that runs over stdio, written in any language (TypeScript, Python, Go, Rust), with the `mcp-inspector` kit, which is always TypeScript on Node: copies the kit in if it isn't there (beside the code in a Node project, in its own `tools/mcp-inspector/` folder in any other), writes `mcp-inspect.json` with your answer on which tools are safe to call, then runs the modes picked: `mcp-inspect` commands for you to run, Claude's own checks with a pass/fail report, or vitest e2e tests in `*.e2e.spec.ts` for CI. `linear-writing-plans` asks for the modes when a design involves an MCP server. |
 | `in-your-own-words` | Has Claude restate, in its own words, what it thinks your goals are and what problem you're trying to solve, so you can correct a misreading before work starts. Runs only when you type its slash command; Claude never starts it by itself. |
+| `story-structure-marketing` | Writes marketing content that explains a product, service, project or idea to someone new to it: a website page, a deck, a one-page summary, a post or a first message. Gathers the audience's own words, the facts (marked available, coming or unconfirmed), the one action wanted, a reference and the voice, then works in three agreed stages: the chain of questions the reader asks, the headings as sentences that make a claim, then each section written to its question. Reads a reference for its structure and filters out its filling, cuts shorter formats from the same chain, and checks the piece against the chain before handing over. Not tied to any one business or market. |
 
 ## Agents
 
@@ -127,6 +130,7 @@ is `in-your-own-words`, which only runs from its slash command.
 | Copy a component in | "add the flock" | `/h3nr7-coding-tools:h3nr7-components flock` |
 | Inspect or test an MCP server | "check the MCP tools", "add MCP e2e tests" | `/h3nr7-coding-tools:mcp-inspector` |
 | Check Claude has understood you | (slash command only) | `/h3nr7-coding-tools:in-your-own-words` |
+| Write marketing content | "write the home page for the new product", "turn this into a deck and a post" | `/h3nr7-coding-tools:story-structure-marketing the home page` |
 
 A larger piece of work runs through four skills in order:
 `linear-brainstorming` writes the design, `linear-writing-plans` turns
@@ -242,3 +246,8 @@ axes, Standards and Spec, and its baseline of code smells. See
 The `tdd-builder` agent's rules are drawn from Randall W. Rice's
 [TDD guide](https://www.practitest.com/resource-center/blog/tdd-guide/)
 on the PractiTest blog. The wording is this project's own.
+
+The `story-structure-marketing` skill's rules for lines that catch
+attention draw on principles published by the agency
+[M+C Saatchi](https://mcsaatchi.com/about). The wording is this
+project's own.
